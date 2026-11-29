@@ -241,7 +241,7 @@ function bindFilters(){
  const m=V().querySelector('.more');if(m)m.onclick=()=>{LIMIT+=60;drawList()};
 }
 let drawList=()=>{};
-function colorLinks(root){root.querySelectorAll('.links,.drop').forEach(g=>g.querySelectorAll(':scope>.lk').forEach((b,i)=>b.style.setProperty('--c',KEYS[(i*7)%20])))}
+function colorLinks(root){root.querySelectorAll('.links').forEach(g=>g.querySelectorAll(':scope>.lk').forEach((b,i)=>b.style.setProperty('--c',KEYS[(i*7)%20])));root.querySelectorAll('.it').forEach((c,ci)=>{const k=getComputedStyle(c).getPropertyValue('--k').trim().toUpperCase();let n=ci*3;c.querySelectorAll('.drop>.lk').forEach(b=>{let col=KEYS[n%20];if(col.toUpperCase()==k)col=KEYS[++n%20];n+=7;b.style.setProperty('--c',col)})})}
 new MutationObserver(()=>colorLinks(V())).observe(document.getElementById('view'),{childList:true,subtree:true});
 function searchBox(ph){return`<label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C99A7A" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input data-q type="search" placeholder="${ph}" value="${esc(S.q||'')}"></label>`}
 const hit=(r,q)=>!q||Object.values(r).join(' ').toLowerCase().includes(q.toLowerCase());
