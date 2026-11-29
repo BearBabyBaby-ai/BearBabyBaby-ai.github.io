@@ -16,6 +16,8 @@ button,input,select{font:inherit;color:inherit}
 a{color:#C2410C}
 .wrap{max-width:1280px;margin:0 auto;padding:20px 24px 40px}
 header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.upd{margin-left:auto;background:#fff;border:2px solid var(--line);border-radius:999px;padding:5px 14px;font-size:13px;color:var(--sub)}
+.upd b{font-weight:400;color:#B4231F}
 .logo{width:60px;height:60px;border-radius:18px;object-fit:cover;background:#fff;border:2px solid var(--line)}
 .ttl{font-size:26px;line-height:1.2}
 .ttl small{display:block;font-size:13px;color:var(--sub)}
@@ -172,6 +174,7 @@ nav.cats button.on{background:var(--c);color:#fff}
  <header class="top">
   <img class="logo" src="https://lh3.googleusercontent.com/d/1Jko3RuOR6USf1NB5GVgLvXaJmkscdr_x=s0" alt="">
   <div class="ttl">RO倖存者 資料查詢<small>HANS 漢斯服 · 裝備、卡片、怪物、關卡、技能、天賦一次查</small></div>
+  <div class="upd" id="upd">每天 00:00 更新</div>
  </header>
  <nav class="cats" id="cats"></nav>
  <div id="view"></div>
@@ -182,7 +185,7 @@ nav.cats button.on{background:var(--c);color:#fff}
 <script>
 try{sessionStorage.setItem('bb-last-system','bear-Ro-Data')}catch(e){}
 const SID='1DPn6Wo1dRqDWUuxVA5MAcW6sLT_muWMQLpLh8iHcNEQ';
-const GID={equip:1454166665,cards:834371468,mons:972134059,stages:650337606,raids:151822767,jobs:883477934,skills:1890609765,talents:445639826,pets:1503421609,mech:613518107,lib:233459349,news:812105092,img:2073913290};
+const GID={equip:1454166665,cards:834371468,mons:972134059,stages:650337606,raids:151822767,jobs:883477934,skills:1890609765,talents:445639826,pets:1503421609,mech:613518107,lib:233459349,news:812105092,upd:2133743108,img:2073913290};
 const PAGES=[['equip','裝備','#E94F78'],['cards','卡片','#0F8A8A'],['mons','怪物','#E08A00'],['stages','關卡','#3F7BE0'],['raids','團隊副本','#8B5CF6'],['talents','職業天賦','#9D174D'],['pets','寵物','#0EA5E9'],['mech','遊戲機制','#8B5A2B'],['lib','圖書館','#334155'],['news','最新消息','#DC2626']];
 const PC=Object.fromEntries(PAGES.map(p=>[p[0],p[2]]));
 const KEYS=['#C62828','#AD1457','#6A1B9A','#283593','#1565C0','#00838F','#00695C','#2E7D32','#9E7B00','#EF6C00','#D84315','#4E342E','#37474F','#880E4F','#1B5E20','#5D4037','#0277BD','#7B1FA2','#BF360C','#424242'];
@@ -431,6 +434,7 @@ async function render(){
  document.body.style.overflow=S.detail?'hidden':'';
 }
 render();
+load('upd').then(d=>{const t=d[0]&&d[0]['最近更新'];if(t)document.getElementById('upd').innerHTML=`每天 00:00 更新 · 最近更新 <b>${esc(t)}</b>`}).catch(()=>{});
 </script>
 </body>
 </html>
