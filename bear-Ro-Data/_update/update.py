@@ -15,7 +15,13 @@ KEYS=['C62828','AD1457','6A1B9A','283593','1565C0','00838F','00695C','2E7D32','9
 OFF='https://ro.hans-webgametw.com/'
 def sh(c,cwd=None): return subprocess.run(c,shell=True,cwd=cwd,check=True,capture_output=True,text=True).stdout
 def get(u):
-    with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'}),timeout=60) as r: return r.read()
+    import time
+    for k in range(6):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'}),timeout=60) as r: return r.read()
+        except Exception:
+            if k==5: raise
+            time.sleep(10*(k+1))
 report=[]
 # ---------- 1. 抓來源
 for name,url in [('wiki','https://github.com/hans-ro-fanwiki/hans-ro-fanwiki.github.io.git'),('kb','https://github.com/sylvianliao/ro-hans-knowledge-base.git')]:
@@ -79,8 +85,8 @@ def fmt_rows(t,start,rows,allrows):
         j=i;c=colors[start-1+i]
         while j+1<len(rows) and colors[start-1+j+1]==c: j+=1
         rng=lambda a,b:{'sheetId':gid,'startRowIndex':start+i,'endRowIndex':start+j+1,'startColumnIndex':a,'endColumnIndex':b}
-        reqs.append({'repeatCell':{'range':rng(0,1),'cell':{'userEnteredFormat':{'backgroundColor':rgb(c),'textFormat':{'foregroundColor':rgb('FFFFFF')},'verticalAlignment':'TOP'}},'fields':'userEnteredFormat(backgroundColor,textFormat.foregroundColor,verticalAlignment)'}})
-        reqs.append({'repeatCell':{'range':rng(1,n),'cell':{'userEnteredFormat':{'backgroundColor':rgb(c,.85),'textFormat':{'foregroundColor':rgb('000000')},'verticalAlignment':'TOP'}},'fields':'userEnteredFormat(backgroundColor,textFormat.foregroundColor,verticalAlignment)'}})
+        reqs.append({'repeatCell':{'range':rng(0,1),'cell':{'userEnteredFormat':{'backgroundColor':rgb(c),'textFormat':{'foregroundColor':rgb('FFFFFF')},'verticalAlignment':'TOP'}},'fields':'userEnteredFormat.backgroundColor,userEnteredFormat.textFormat.foregroundColor,userEnteredFormat.verticalAlignment'}})
+        reqs.append({'repeatCell':{'range':rng(1,n),'cell':{'userEnteredFormat':{'backgroundColor':rgb(c,.85),'textFormat':{'foregroundColor':rgb('000000')},'verticalAlignment':'TOP'}},'fields':'userEnteredFormat.backgroundColor,userEnteredFormat.textFormat.foregroundColor,userEnteredFormat.verticalAlignment'}})
         i=j+1
     for k in range(0,len(reqs),300): plan.append({'type':'batch','tab':TABS[t][0],'requests':reqs[k:k+300]})
 # ---------- 4. 新圖片 → 新圖集
