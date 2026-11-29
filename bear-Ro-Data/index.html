@@ -287,7 +287,7 @@ P.mons=async()=>{
  drawList();bindFilters();
 };
 P.stages=async()=>{
- await loadAll('stages','mons','raids');const D=DB.stages;
+ await loadAll('stages','mons','raids','cards');const D=DB.stages;
  V().innerHTML=`<div class="panel">${searchBox('打打看：關卡名、怪物…')}<div class="filters">${sel('章節','ch',[...uniq(D.map(r=>r['章節'])),RAIDCH],S.ch)}</div></div><div class="grid" id="list"></div>`;
  drawList=()=>{const RD=(!S.ch||S.ch==RAIDCH)?DB.raids.filter(r=>hit(r,S.q)):[];document.getElementById('list').innerHTML=D.filter(r=>hit(r,S.q)&&(!S.ch||r['章節']==S.ch)).map(r=>`<div class="it" role="button" tabindex="0" style="${kt(colorOf('stage',r['名稱']))}" data-d="stage" data-id="${esc(r['代號'])}"><div class="hd"><b>${esc(r['名稱'])}</b><small>${esc(r['章節'])} · Lv ${esc(r['等級'])}</small></div><div class="bd">${r['地圖圖片']?`<img src="${DRV(r['地圖圖片'])}" alt="" loading="lazy" style="width:84px;height:84px;object-fit:cover;border-radius:14px;background:#fff;flex:none">`:''}<div><div class="tags"><span class="tag">${esc(r['各周目Tier'])}</span><span class="tag">GS ${esc(String(r['各周目GS門檻（一～六周目）']).split('／')[0])}</span></div><div class="drop"><b>首領</b>${LS('mon',r['首領'])}</div></div></div></div>`).join('')+RD.map(raidCard).join('')};
  drawList();bindFilters();
