@@ -100,6 +100,34 @@ nav.cats button.on{background:var(--c);color:#fff}
 .ni{display:flex;gap:10px;padding:8px 16px;font-size:14.5px;line-height:1.65;border-bottom:1px solid var(--t)}
 .badge{flex:none;font-size:12px;border-radius:8px;padding:1px 8px;height:fit-content;margin-top:3px;color:#fff}
 .ng{padding:8px 16px 0;color:var(--sub);font-size:13px}
+/* talent tree */
+.tfams{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tfam{background:#fff;border:2px solid var(--line);border-radius:20px;padding:10px 12px}
+.tkids{border-left:3px solid var(--line);margin:8px 0 0 14px;padding-left:10px;display:flex;flex-direction:column;gap:6px}
+.tk2{display:flex;flex-wrap:wrap;gap:6px}
+.tj{display:inline-flex;align-items:center;gap:6px;border:2px solid transparent;background:transparent;border-radius:999px;padding:3px 10px 3px 4px;font-size:14px;cursor:pointer;color:var(--ink)}
+.tj.big{font-size:16px}
+.tj:hover{border-color:var(--c)}
+.tj.on{background:var(--c);color:#fff}
+.tj .spr{border-radius:6px}
+.tjob{background:#fff;border:2px solid var(--line);border-radius:24px;padding:16px 18px;margin-top:16px}
+.tjh{display:flex;align-items:center;gap:10px}.tjh b{font-weight:400;font-size:26px}
+.tsk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.tsk>span:first-child{color:var(--sub);font-size:14px}
+.tski{cursor:pointer;display:inline-flex;border-radius:10px;border:2px solid var(--line);padding:2px;background:#fff}
+.branches2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;margin-top:14px}
+.bhi{display:flex;align-items:center;gap:8px;font-size:18px}
+.tree{position:relative;margin:10px auto 14px;max-width:100%}
+.trow{position:absolute;left:0;right:0;border-top:1px dashed var(--t)}
+.trow:first-child{border-top:0}
+.trow b{position:absolute;left:4px;top:4px;font-weight:400;font-size:12px;color:var(--k)}
+.tlines{position:absolute;left:0;top:0;pointer-events:none}
+.tn{position:absolute;width:46px;height:46px;padding:0;border:3px solid var(--k);border-radius:12px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.tn.ult{border-color:#C9A227;box-shadow:0 0 0 3px #F6E6A8}
+.tn i{position:absolute;right:-8px;bottom:-8px;font-style:normal;font-size:11px;background:var(--k);color:#fff;border-radius:999px;min-width:18px;padding:0 4px}
+.tn u{position:absolute;left:-9px;top:-10px;text-decoration:none;font-size:12px;background:#fff;border-radius:50%;width:18px;height:18px;line-height:18px;border:1px solid var(--k)}
+#tip{position:fixed;z-index:60;width:300px;background:#fff;border:2px solid #4A3628;border-radius:16px;padding:10px 12px;font-size:14px;line-height:1.6;box-shadow:0 8px 24px rgba(74,54,40,.25)}
+#tip b{font-weight:400;font-size:16px}#tip .m{color:#6E5646;font-size:13px}
+@media (max-width:760px){.branches2{grid-template-columns:1fr}.br{overflow-x:auto}}
 /* mobile */
 .bnav{display:none}
 .sheet{position:fixed;inset:auto 0 0 0;background:#fff;border-radius:24px 24px 0 0;padding:16px 16px 90px;z-index:40;box-shadow:0 -8px 30px rgba(74,54,40,.2);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -136,10 +164,11 @@ nav.cats button.on{background:var(--c);color:#fff}
 </div>
 <nav class="bnav" id="bnav"></nav>
 <div id="layer"></div>
+<div id="tip" hidden></div>
 <script>
 try{sessionStorage.setItem('bb-last-system','bear-Ro-Data')}catch(e){}
 const SID='1DPn6Wo1dRqDWUuxVA5MAcW6sLT_muWMQLpLh8iHcNEQ';
-const GID={equip:1454166665,cards:834371468,mons:972134059,stages:650337606,raids:151822767,jobs:883477934,skills:1890609765,talents:1344592339,pets:1503421609,mech:613518107,lib:233459349,news:812105092,img:2073913290};
+const GID={equip:1454166665,cards:834371468,mons:972134059,stages:650337606,raids:151822767,jobs:883477934,skills:1890609765,talents:445639826,pets:1503421609,mech:613518107,lib:233459349,news:812105092,img:2073913290};
 const PAGES=[['equip','裝備','#E94F78'],['cards','卡片','#0F8A8A'],['mons','怪物','#E08A00'],['stages','關卡','#3F7BE0'],['raids','團隊副本','#8B5CF6'],['jobs','職業技能','#6B8E23'],['talents','天賦','#9D174D'],['pets','寵物','#0EA5E9'],['mech','遊戲機制','#8B5A2B'],['lib','圖書館','#334155'],['news','最新消息','#DC2626']];
 const PC=Object.fromEntries(PAGES.map(p=>[p[0],p[2]]));
 const KEYS=['#C62828','#AD1457','#6A1B9A','#283593','#1565C0','#00838F','#00695C','#2E7D32','#9E7B00','#EF6C00','#D84315','#4E342E','#37474F','#880E4F','#1B5E20','#5D4037','#0277BD','#7B1FA2','#BF360C','#424242'];
@@ -155,7 +184,8 @@ function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;
 function load(n){if(DB[n])return Promise.resolve(DB[n]);return LOADING[n]||(LOADING[n]=fetch(`https://docs.google.com/spreadsheets/d/${SID}/export?format=csv&gid=${GID[n]}`).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>DB[n]=parseCSV(t)).catch(e=>{delete LOADING[n];throw e}))}
 const loadAll=(...ns)=>Promise.all(ns.map(load));
 let IMG=null;
-const ATLAS={cards:{w:225,h:300,cols:8},items:{w:75,h:100,cols:30},icons:{w:24,h:24,cols:40}};
+const ATLAS={cards:{w:225,h:300,cols:8},items:{w:75,h:100,cols:30},icons:{w:24,h:24,cols:40},jobs:{w:24,h:24,cols:39}};
+let TIPS={};
 function spr(kind,atlas,col,row,dw){if(!IMG||!atlas||!IMG[atlas])return`<span class="spr" style="width:${dw}px;height:${Math.round(dw*ATLAS[kind].h/ATLAS[kind].w)}px"></span>`;const A=ATLAS[kind],s=dw/A.w,dh=Math.round(A.h*s);return`<span class="spr" role="img" style="width:${dw}px;height:${dh}px;background-image:url(${DRV(IMG[atlas])});background-size:${A.w*A.cols*s}px auto;background-position:-${col*dw}px -${row*dh}px"></span>`}
 const iconSpr=(r,dw=32)=>spr('icons','技能天賦圖集',+r['圖示欄'],+r['圖示列'],dw);
 /* ---------- routing (手機返回鍵) ---------- */
@@ -256,13 +286,39 @@ P.jobs=async()=>{
  V().innerHTML=groups.map(g=>`<div class="sec" style="margin-bottom:14px"><h3>${esc(g)}</h3><div class="grid" style="margin-top:0">${D.filter(r=>r['轉職階段']==g).map(r=>`<button class="it" style="${kt(colorOf('job',r['名稱']))}" data-d="job" data-id="${esc(r['代號'])}"><div class="hd"><b>${esc(r['名稱'])}</b><small>${esc(r['說明'])}</small></div><div class="bd"><div class="tags">${split(r['技能']).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div></button>`).join('')}</div></div>`).join('');
 };
 P.talents=async()=>{
- await loadAll('talents','jobs');const J=DB.jobs;const job=S.job||J[0]['名稱'];
+ await loadAll('talents','jobs','skills');const J=DB.jobs;const job=S.job||J[0]['名稱'];
+ const jr=J.find(r=>r['名稱']==job)||J[0];
+ const jobIcon=(r,dw)=>spr('jobs','職業圖集',+r['圖示欄'],+r['圖示列'],dw);
+ const firsts=J.filter(r=>!r['前置職業']);
+ const kids=n=>J.filter(r=>r['前置職業']==n);
+ const jb=(r,big)=>`<button class="tj ${r['名稱']==job?'on':''} ${big?'big':''}" style="--c:${colorOf('job',r['名稱'])}" data-chip="job|${esc(r['名稱'])}">${jobIcon(r,big?26:22)}<span>${esc(r['名稱'])}</span></button>`;
+ const fam=f=>{const k2=kids(f['名稱']);return`<div class="tfam">${jb(f,true)}<div class="tkids">${k2.map(r=>`<div class="tk2">${jb(r)}${kids(r['名稱']).map(x=>jb(x)).join('')}</div>`).join('')}</div></div>`};
+ const sk=DB.skills.filter(s=>split(s['職業']).includes(job));
  const rows=DB.talents.filter(r=>r['職業']==job);const brs=uniq(rows.map(r=>r['分支']));
- const jr=J.find(r=>r['名稱']==job)||{};
- V().innerHTML=`<div class="panel"><div class="chips" style="margin-top:0">${J.map(r=>`<button class="chip ${r['名稱']==job?'on':''}" style="--c:${colorOf('job',r['名稱'])}" data-chip="job|${esc(r['名稱'])}">${esc(r['名稱'])}</button>`).join('')}</div></div>
- <div class="hero" style="${kt(colorOf('job',job))};margin-top:16px"><b>${esc(job)}</b>${esc(jr['說明']||'')}<div style="margin-top:6px;opacity:.9">${esc(jr['天賦規則']||'')}</div></div>
- <div class="branches" style="margin-top:14px">${brs.map((b,i)=>{const k=KEYS[(i*5+2)%20];const T=rows.filter(r=>r['分支']==b);return`<div class="br" style="${kt(k)}"><div class="bh">${esc(b)}<small>${esc(T[0]['分支說明'])}</small></div>${T.map(t=>`<div class="tl">${iconSpr(t,32)}<div><b>${esc(t['天賦'])}</b><span class="lv">第 ${esc(t['層'])} 層 · 最高 ${esc(t['最高等級'])}</span>${t['終極天賦']?'<span class="lv">終極</span>':''}<small>${esc(t['效果'])}</small>${t['滿級效果']?`<small>${esc(t['滿級效果'])}</small>`:''}${t['備註']?`<small>${esc(t['備註'])}</small>`:''}${t['前置天賦']?`<small>前置：${esc(t['前置天賦'])}</small>`:''}</div></div>`).join('')}</div>`}).join('')}</div>`;
- bindFilters();
+ const bIcons=String(jr['分支圖示']||'').split('；').map(x=>x.split(',').map(Number));
+ const CW=64,RH=70;
+ const branch=(b,bi)=>{const T=rows.filter(r=>r['分支']==b);const k=KEYS[(bi*5+2)%20];
+  const nr=Math.max(...T.map(t=>+t['層'])),nc=Math.max(3,...T.map(t=>+t['欄位']))+1;
+  const tot=T.reduce((a,t)=>a+(+t['最高等級']||0),0);
+  const pos=t=>({x:+t['欄位']*CW+CW/2+34,y:(+t['層']-1)*RH+RH/2});
+  const find=(n,t)=>T.filter(x=>x['天賦']==n&&+x['層']<+t['層']).sort((a,b)=>b['層']-a['層'])[0];
+  let lines='';T.forEach(t=>split(t['前置天賦']).forEach(n=>{const p=find(n,t);if(!p)return;const a=pos(p),z=pos(t);const y1=a.y+22,y2=z.y-24;lines+=a.x==z.x?`<path d="M${a.x} ${y1}V${y2}"/>`:`<path d="M${a.x} ${y1}V${(y1+y2)/2}H${z.x}V${y2}"/>`}));
+  const W=nc*CW+40,H=nr*RH;
+  return`<div class="br" style="${kt(k)}"><div class="bh"><span class="bhi">${bIcons[bi]&&!isNaN(bIcons[bi][0])?spr('icons','技能天賦圖集',bIcons[bi][0],bIcons[bi][1],26):''}<span>${esc(b)}</span><span class="lv" style="margin-left:auto;background:#fff;color:var(--k)">${tot} 級</span></span><small>${esc(T[0]['分支說明'])}</small></div>
+  <div class="tree" style="width:${W}px;height:${H}px">${Array.from({length:nr},(_,r)=>`<div class="trow" style="top:${r*RH}px;height:${RH}px">${r?`<b>${r*5}</b>`:''}</div>`).join('')}
+  <svg class="tlines" width="${W}" height="${H}" aria-hidden="true"><defs><marker id="ah${bi}" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${k}"/></marker></defs><g stroke="${k}" stroke-width="3" fill="none" marker-end="url(#ah${bi})">${lines}</g></svg>
+  ${T.map((t,i)=>{const p=pos(t);return`<button class="tn ${t['終極天賦']?'ult':''}" style="left:${p.x-23}px;top:${p.y-23}px" data-tip="${bi}-${i}">${iconSpr(t,40)}<i>${esc(t['最高等級'])}</i>${t['武器限制']?'<u title="限定武器">⚔</u>':''}</button>`}).join('')}</div></div>`};
+ TIPS={};brs.forEach((b,bi)=>rows.filter(r=>r['分支']==b).forEach((t,i)=>TIPS[bi+'-'+i]=t));
+ V().innerHTML=`<div class="tfams">${firsts.map(fam).join('')}</div>
+ <div class="tjob"><div class="tjh">${jobIcon(jr,40)}<b>${esc(job)}</b><span class="lv" style="background:${colorOf('job',job)}">${esc(jr['轉職階段'])}</span></div><div style="margin:6px 0 10px">${esc(jr['說明']||'')}</div><div class="note">${esc(jr['天賦規則']||'')}</div>
+ ${sk.length?`<div class="tsk"><span>技能</span>${sk.map(s=>`<span class="tski" data-skt="${esc(s['名稱'])}">${iconSpr(s,34)}</span>`).join('')}</div>`:''}</div>
+ <div class="branches2">${brs.map(branch).join('')}</div>`;
+ V().querySelectorAll('[data-chip]').forEach(el=>el.onclick=()=>upd({job:el.dataset.chip.split('|')[1]}));
+ const tip=document.getElementById('tip');
+ const show=(el,html)=>{tip.innerHTML=html;tip.hidden=false;const r=el.getBoundingClientRect();let x=r.left+r.width/2-150,y=r.bottom+8;x=Math.max(8,Math.min(x,innerWidth-308));if(y+tip.offsetHeight>innerHeight-8)y=r.top-tip.offsetHeight-8;tip.style.left=x+'px';tip.style.top=Math.max(8,y)+'px'};
+ V().querySelectorAll('[data-tip]').forEach(el=>{const t=TIPS[el.dataset.tip];const h=`<b>${esc(t['天賦'])}</b><span class="lv" style="background:#4A3628">最高 ${esc(t['最高等級'])} 級</span>${t['終極天賦']?'<span class="lv" style="background:#9E7B00">終極</span>':''}<div>${esc(t['效果'])}</div>${t['滿級效果']?`<div class="m">${esc(t['滿級效果'])}</div>`:''}${t['備註']?`<div class="m">${esc(t['備註'])}</div>`:''}${t['前置天賦']?`<div class="m">需要：${esc(t['前置天賦'])} 點滿</div>`:''}${t['武器限制']?'<div class="m">限定武器</div>':''}`;
+  el.onmouseenter=()=>show(el,h);el.onmouseleave=()=>tip.hidden=true;el.onclick=e=>{e.stopPropagation();show(el,h)}});
+ V().querySelectorAll('[data-skt]').forEach(el=>{const s=sk.find(x=>x['名稱']==el.dataset.skt);const h=`<b>${esc(s['名稱'])}</b>${s['冷卻（秒）']?`<span class="lv" style="background:#4A3628">冷卻 ${esc(s['冷卻（秒）'])} 秒</span>`:''}<div>${esc(s['說明'])}</div>${s['強化說明']?`<div class="m">強化：${esc(s['強化說明'])}</div>`:''}`;el.onmouseenter=()=>show(el,h);el.onmouseleave=()=>tip.hidden=true;el.onclick=e=>{e.stopPropagation();show(el,h)}});
 };
 P.pets=async()=>{
  await load('pets');V().innerHTML=`<div class="grid" style="margin-top:0">${DB.pets.map(r=>`<div class="it" style="${kt(colorOf('pet',r['名稱']))};cursor:default"><div class="hd"><b>${esc(r['名稱'])}</b></div><div class="bd"><div class="tags">${split(r['效果']).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div></div>`).join('')}</div>`;
@@ -293,7 +349,7 @@ P.lib=async()=>{
  V().querySelectorAll('[data-sc]').forEach(el=>el.onclick=()=>{const [p,wt]=el.dataset.sc.split('|');go(p=='equip'&&wt?{page:'equip',slot:'武器'}:p=='equip'?{page:'equip',slot:''}:{page:p});scrollTo(0,0)});
 };
 P.news=async()=>{
- await load('news');const D=DB.news;const vers=uniq(D.map(r=>r['版本']));
+ await load('news');const D=DB.news;const vers=uniq(D.map(r=>r['版本'])).reverse();
  const TAGC={'新增':'#2E7D32','修正':'#EF6C00','改善':'#6A1B9A','調整':'#1565C0','說明':'#5D4037','注意':'#C62828','提醒':'#AD1457','移除':'#424242','不變':'#00838F'};
  V().innerHTML=vers.map(v=>{const R=D.filter(r=>r['版本']==v),k=colorOf('news',v);let g=null;return`<div class="news" style="${kt(k)};margin-bottom:14px"><div class="nh">${esc(v)}　${esc(R[0]['標題'])}<small>${esc(R[0]['日期'])}</small></div>${R.map(r=>{const gh=r['分類']!==g?(g=r['分類'],g?`<div class="ng">${esc(g)}</div>`:''):'';return gh+`<div class="ni">${r['標籤']?`<span class="badge" style="background:${TAGC[r['標籤']]||'#424242'}">${esc(r['標籤'])}</span>`:''}<span>${esc(r['內容'])}</span></div>`}).join('')}</div>`}).join('');
 };
@@ -319,7 +375,7 @@ async function detailHTML(d){
   return[k,r['名稱'],`<div class="note">${esc(r['說明'])}</div><div class="note">${esc(r['天賦規則'])}</div><button class="lk" style="--c:${PC.talents};align-self:flex-start;padding:8px 16px" data-tal="${esc(r['名稱'])}">查看${esc(r['名稱'])}天賦</button><div class="sec"><h3>技能（${sk.length}）</h3>${sk.map(s=>`<div class="tl" style="${kt(k)}">${iconSpr(s,36)}<div><b>${esc(s['名稱'])}</b><span class="lv">${esc(s['分類'])}</span>${s['類型']?`<span class="lv">${esc(s['類型'])}</span>`:''}${s['冷卻（秒）']?`<span class="lv">冷卻 ${esc(s['冷卻（秒）'])} 秒</span>`:''}<small>${esc(s['說明'])}</small>${s['強化說明']?`<small>強化：${esc(s['強化說明'])}</small>`:''}</div></div>`).join('')}</div>`]}
  return['#4A3628','',''];
 }
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tal]');if(t){go({page:'talents',job:t.dataset.tal});scrollTo(0,0)}});
+document.addEventListener('click',e=>{const tp=document.getElementById('tip');if(tp&&!e.target.closest('[data-tip],[data-skt],#tip'))tp.hidden=true;const t=e.target.closest('[data-tal]');if(t){go({page:'talents',job:t.dataset.tal});scrollTo(0,0)}});
 /* ---------- render ---------- */
 let renderSeq=0,lastKey='';
 async function render(){
