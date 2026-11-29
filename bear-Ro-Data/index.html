@@ -259,11 +259,12 @@ P.equip=async()=>{
  const chs=[...uniq(DB.stages.map(s=>s['章節'])),RAIDCH];
  const wts=uniq(D.map(r=>r['武器類型']));
  const jobs=uniq(D.flatMap(r=>split(r['可用職業'])));
- const tiers=['T1','T2','T3','T4','T5','T6','T7','T8'];
+ const tnum=r=>{const o=[];(r['Tier']||'').split('／').forEach(p=>{const m=p.match(/T(\d+)(?:–T(\d+))?/);if(m)for(let n=+m[1];n<=+(m[2]||m[1]);n++)o.push(n)});(r['團隊副本']||'').replace(/T(\d+)/g,(_,n)=>o.push(+n));return o};
+ const tiers=[...new Set(D.flatMap(tnum))].sort((a,b)=>a-b).map(n=>'T'+n);
  V().innerHTML=`<div class="panel">${searchBox('打打看：裝備名、怪物、關卡、STR、急速…')}<div class="filters">${sel('章節','ch',chs,S.ch)}${sel('部位','slot',uniq(D.map(r=>r['部位'])),S.slot)}${sel('職業','job',jobs,S.job)}${sel('Tier','tier',tiers,S.tier)}</div><div class="chips"><span style="font-size:14px;color:var(--sub)">武器類型</span>${wts.map((w,i)=>`<button class="chip ${S.wt==w?'on':''}" style="--c:${KEYS[(i*3)%20]}" data-chip="wt|${esc(w)}">${esc(w)}</button>`).join('')}<span class="count" id="cnt"></span></div></div><div class="grid" id="list"></div><button class="more" hidden>再多顯示一些</button>`;
- const tierHas=(t,T)=>{if(!T)return true;const n=+T.slice(1);return (t||'').split('／').some(p=>{const m=p.match(/T(\d+)(?:–T(\d+))?/);return m&&n>=+m[1]&&n<=+(m[2]||m[1])})};
+ const tierHas=(r,T)=>!T||tnum(r).includes(+T.slice(1));
  drawList=()=>{
-  const L=D.filter(r=>(r['掉落關卡']||r['團隊副本'])&&hit(r,S.q)&&(!S.slot||r['部位']==S.slot)&&(!S.wt||r['武器類型']==S.wt)&&(!S.job||split(r['可用職業']).includes(S.job)||r['可用職業']=='全職業')&&tierHas(r['Tier'],S.tier)&&(!S.ch||(S.ch==RAIDCH?!!r['團隊副本']:chOf(r['掉落關卡']).includes(S.ch))));
+  const L=D.filter(r=>(r['掉落關卡']||r['團隊副本'])&&hit(r,S.q)&&(!S.slot||r['部位']==S.slot)&&(!S.wt||r['武器類型']==S.wt)&&(!S.job||split(r['可用職業']).includes(S.job)||r['可用職業']=='全職業')&&tierHas(r,S.tier)&&(!S.ch||(S.ch==RAIDCH?!!r['團隊副本']:chOf(r['掉落關卡']).includes(S.ch))));
   document.getElementById('cnt').textContent=`找到 ${L.length} 件`;
   document.getElementById('list').innerHTML=L.slice(0,LIMIT).map((r,i)=>{const k=KEYS[i%20];const st=[+r['ATK']&&'ATK '+r['ATK'],+r['MATK']&&'MATK '+r['MATK'],+r['DEF']&&'DEF '+r['DEF'],...split(r['固定詞綴'])].filter(Boolean);
    return`<div class="it" role="button" tabindex="0" style="${kt(k)}" data-d="equip" data-id="${r['編號']}"><div class="hd"><b>${esc(r['名稱'])}</b><small>${esc([r['武器類型']||r['部位'],r['Tier'],r['團隊副本']&&'副本 '+r['團隊副本']].filter(Boolean).join(' · '))}</small></div><div class="bd">${spr('items',r['圖集'],+r['圖集欄'],+r['圖集列'],60)}<div><div class="tags">${st.map(t=>`<span class="tag">${hl(t)}</span>`).join('')}</div>${r['掉落關卡']?`<div class="drop"><b>掉落地</b>${LS('stage',r['掉落關卡'])}</div>`:''}${r['掉落怪物']?`<div class="drop"><b>怪物</b>${LS('mon',r['掉落怪物'])}</div>`:''}${r['團隊副本']?`<div class="drop"><b>團隊副本</b>${LS('raid',r['團隊副本'])}</div>`:''}</div></div></div>`}).join('');
