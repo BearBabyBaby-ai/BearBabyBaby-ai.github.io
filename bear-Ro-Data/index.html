@@ -231,6 +231,7 @@ function loadingHTML(){return`<div class="loading"><img class="bear" src="https:
 function errHTML(){return`<div class="loading">資料讀取失敗，請重新整理再試一次。</div>`}
 function sel(label,key,opts,val){return`<label>${label}<select data-f="${key}"><option value="">全部${label}</option>${opts.map(o=>`<option ${o==val?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`}
 const uniq=a=>[...new Set(a.filter(Boolean))];
+const RAIDCH='團隊副本';const isRaid=n=>!!(DB.raids||[]).find(x=>x['名稱']==n);
 const split=s=>String(s||'').split('、').filter(Boolean);
 let LIMIT=60;
 function bindFilters(){
@@ -250,14 +251,14 @@ const P={};
 P.equip=async()=>{
  await loadAll('equip','stages','mons','raids');stageChapters();
  const D=DB.equip;D.forEach(r=>colorOf('slot',r['部位']));
- const chs=uniq(DB.stages.map(s=>s['章節']));
+ const chs=[...uniq(DB.stages.map(s=>s['章節'])),RAIDCH];
  const wts=uniq(D.map(r=>r['武器類型']));
  const jobs=uniq(D.flatMap(r=>split(r['可用職業'])));
  const tiers=['T1','T2','T3','T4','T5','T6','T7','T8'];
  V().innerHTML=`<div class="panel">${searchBox('打打看：裝備名、怪物、關卡、STR、急速…')}<div class="filters">${sel('章節','ch',chs,S.ch)}${sel('部位','slot',uniq(D.map(r=>r['部位'])),S.slot)}${sel('職業','job',jobs,S.job)}${sel('Tier','tier',tiers,S.tier)}</div><div class="chips"><span style="font-size:14px;color:var(--sub)">武器類型</span>${wts.map((w,i)=>`<button class="chip ${S.wt==w?'on':''}" style="--c:${KEYS[(i*3)%20]}" data-chip="wt|${esc(w)}">${esc(w)}</button>`).join('')}<span class="count" id="cnt"></span></div></div><div class="grid" id="list"></div><button class="more" hidden>再多顯示一些</button>`;
  const tierHas=(t,T)=>{if(!T)return true;const n=+T.slice(1);return (t||'').split('／').some(p=>{const m=p.match(/T(\d+)(?:–T(\d+))?/);return m&&n>=+m[1]&&n<=+(m[2]||m[1])})};
  drawList=()=>{
-  const L=D.filter(r=>(r['掉落關卡']||r['團隊副本'])&&hit(r,S.q)&&(!S.slot||r['部位']==S.slot)&&(!S.wt||r['武器類型']==S.wt)&&(!S.job||split(r['可用職業']).includes(S.job)||r['可用職業']=='全職業')&&tierHas(r['Tier'],S.tier)&&(!S.ch||chOf(r['掉落關卡']).includes(S.ch)));
+  const L=D.filter(r=>(r['掉落關卡']||r['團隊副本'])&&hit(r,S.q)&&(!S.slot||r['部位']==S.slot)&&(!S.wt||r['武器類型']==S.wt)&&(!S.job||split(r['可用職業']).includes(S.job)||r['可用職業']=='全職業')&&tierHas(r['Tier'],S.tier)&&(!S.ch||(S.ch==RAIDCH?!!r['團隊副本']:chOf(r['掉落關卡']).includes(S.ch))));
   document.getElementById('cnt').textContent=`找到 ${L.length} 件`;
   document.getElementById('list').innerHTML=L.slice(0,LIMIT).map((r,i)=>{const k=KEYS[i%20];const st=[+r['ATK']&&'ATK '+r['ATK'],+r['MATK']&&'MATK '+r['MATK'],+r['DEF']&&'DEF '+r['DEF'],...split(r['固定詞綴'])].filter(Boolean);
    return`<div class="it" role="button" tabindex="0" style="${kt(k)}" data-d="equip" data-id="${r['編號']}"><div class="hd"><b>${esc(r['名稱'])}</b><small>${esc([r['武器類型']||r['部位'],r['Tier'],r['團隊副本']&&'副本 '+r['團隊副本']].filter(Boolean).join(' · '))}</small></div><div class="bd">${spr('items',r['圖集'],+r['圖集欄'],+r['圖集列'],60)}<div><div class="tags">${st.map(t=>`<span class="tag">${hl(t)}</span>`).join('')}</div>${r['掉落關卡']?`<div class="drop"><b>掉落地</b>${LS('stage',r['掉落關卡'])}</div>`:''}${r['掉落怪物']?`<div class="drop"><b>怪物</b>${LS('mon',r['掉落怪物'])}</div>`:''}${r['團隊副本']?`<div class="drop"><b>團隊副本</b>${LS('raid',r['團隊副本'])}</div>`:''}</div></div></div>`}).join('');
@@ -268,9 +269,9 @@ P.equip=async()=>{
 P.cards=async()=>{
  await loadAll('cards','stages','mons','raids');stageChapters();
  const D=DB.cards;D.forEach(r=>colorOf('cslot',r['鑲嵌部位']));
- V().innerHTML=`<div class="panel">${searchBox('打打看：卡片名、怪物、效果…')}<div class="filters">${sel('章節','ch',uniq(DB.stages.map(s=>s['章節'])),S.ch)}${sel('鑲嵌部位','cslot',uniq(D.map(r=>r['鑲嵌部位'])),S.cslot)}${sel('卡片等級','rank',uniq(D.map(r=>r['卡片等級'])),S.rank)}</div><div class="chips"><span class="count" id="cnt"></span></div></div><div class="grid" id="list"></div><button class="more" hidden>再多顯示一些</button>`;
+ V().innerHTML=`<div class="panel">${searchBox('打打看：卡片名、怪物、效果…')}<div class="filters">${sel('章節','ch',[...uniq(DB.stages.map(s=>s['章節'])),RAIDCH],S.ch)}${sel('鑲嵌部位','cslot',uniq(D.map(r=>r['鑲嵌部位'])),S.cslot)}${sel('卡片等級','rank',uniq(D.map(r=>r['卡片等級'])),S.rank)}</div><div class="chips"><span class="count" id="cnt"></span></div></div><div class="grid" id="list"></div><button class="more" hidden>再多顯示一些</button>`;
  drawList=()=>{
-  const L=D.filter(r=>hit(r,S.q)&&(!S.cslot||r['鑲嵌部位']==S.cslot)&&(!S.rank||r['卡片等級']==S.rank)&&(!S.ch||chOf(r['掉落關卡']).includes(S.ch)));
+  const L=D.filter(r=>hit(r,S.q)&&(!S.cslot||r['鑲嵌部位']==S.cslot)&&(!S.rank||r['卡片等級']==S.rank)&&(!S.ch||(S.ch==RAIDCH?!!raidsOfCard(r['名稱']):chOf(r['掉落關卡']).includes(S.ch))));
   document.getElementById('cnt').textContent=`找到 ${L.length} 張`;
   document.getElementById('list').innerHTML=L.slice(0,LIMIT).map((r,i)=>{const k=KEYS[i%20];return`<div class="it" role="button" tabindex="0" style="${kt(k)}" data-d="card" data-id="${r['編號']}"><div class="hd"><b>${esc(r['名稱'])}</b><small>${esc(r['鑲嵌部位'])} · ${esc(r['卡片等級'])}</small></div><div class="bd">${spr('cards',r['圖集'],+r['圖集欄'],+r['圖集列'],72)}<div><div class="tags">${split(r['卡片效果']).map(t=>`<span class="tag">${hl(t)}</span>`).join('')}${r['專屬效果（一周目）']?'<span class="tag">專屬效果</span>':''}</div>${r['掉落關卡']?`<div class="drop"><b>掉落地</b>${LS('stage',r['掉落關卡'])}</div>`:''}${r['掉落怪物']?`<div class="drop"><b>怪物</b>${LS('mon',r['掉落怪物'])}</div>`:''}${raidsOfCard(r['名稱'])?`<div class="drop"><b>團隊副本</b>${LS('raid',raidsOfCard(r['名稱']))}</div>`:''}</div></div></div>`}).join('');
   V().querySelector('.more').hidden=L.length<=LIMIT;
@@ -278,23 +279,24 @@ P.cards=async()=>{
  drawList();bindFilters();
 };
 P.mons=async()=>{
- await loadAll('mons','stages','pets');const D=DB.mons;D.forEach(r=>colorOf('mch',r['章節']));
- V().innerHTML=`<div class="panel">${searchBox('打打看：怪物名、關卡…')}<div class="filters">${sel('章節','ch',uniq(D.map(r=>r['章節'])),S.ch)}${sel('種類','kind',uniq(D.map(r=>r['種類'])),S.kind)}</div><div class="chips"><span class="count" id="cnt"></span></div></div><div class="grid" id="list"></div><button class="more" hidden>再多顯示一些</button>`;
- drawList=()=>{const L=D.filter(r=>hit(r,S.q)&&(!S.ch||r['章節']==S.ch)&&(!S.kind||r['種類']==S.kind));document.getElementById('cnt').textContent=`找到 ${L.length} 隻`;
+ await loadAll('mons','stages','pets','raids');const D=DB.mons;D.forEach(r=>colorOf('mch',r['章節']));
+ V().innerHTML=`<div class="panel">${searchBox('打打看：怪物名、關卡…')}<div class="filters">${sel('章節','ch',[...uniq(D.map(r=>r['章節'])).filter(c=>c!=RAIDCH),RAIDCH],S.ch)}${sel('種類','kind',uniq(D.map(r=>r['種類'])),S.kind)}</div><div class="chips"><span class="count" id="cnt"></span></div></div><div class="grid" id="list"></div><button class="more" hidden>再多顯示一些</button>`;
+ drawList=()=>{const L=D.filter(r=>hit(r,S.q)&&(!S.ch||r['章節']==S.ch||(S.ch==RAIDCH&&split(r['出沒關卡']).some(isRaid)))&&(!S.kind||r['種類']==S.kind));document.getElementById('cnt').textContent=`找到 ${L.length} 隻`;
   document.getElementById('list').innerHTML=L.slice(0,LIMIT).map((r,i)=>`<div class="it" role="button" tabindex="0" style="${kt(KEYS[i%20])}" data-d="mon" data-id="${esc(r['代號'])}"><div class="hd"><b>${esc(r['名稱'])}</b><small>${esc(r['種類'])} · ${esc(r['章節'])}</small></div><div class="bd"><div><div class="drop" style="margin-top:0"><b>出沒地</b>${LS('stage',r['出沒關卡'])}</div>${by('pets','掉落怪物',r['名稱'])?`<div class="drop"><b>寵物蛋</b>${L1.pet(by('pets','掉落怪物',r['名稱'])['名稱'])}</div>`:''}</div></div></div>`).join('');
   V().querySelector('.more').hidden=L.length<=LIMIT};
  drawList();bindFilters();
 };
 P.stages=async()=>{
- await loadAll('stages','mons');const D=DB.stages;
- V().innerHTML=`<div class="panel">${searchBox('打打看：關卡名、怪物…')}<div class="filters">${sel('章節','ch',uniq(D.map(r=>r['章節'])),S.ch)}</div></div><div class="grid" id="list"></div>`;
- drawList=()=>{document.getElementById('list').innerHTML=D.filter(r=>hit(r,S.q)&&(!S.ch||r['章節']==S.ch)).map(r=>`<div class="it" role="button" tabindex="0" style="${kt(colorOf('stage',r['名稱']))}" data-d="stage" data-id="${esc(r['代號'])}"><div class="hd"><b>${esc(r['名稱'])}</b><small>${esc(r['章節'])} · Lv ${esc(r['等級'])}</small></div><div class="bd">${r['地圖圖片']?`<img src="${DRV(r['地圖圖片'])}" alt="" loading="lazy" style="width:84px;height:84px;object-fit:cover;border-radius:14px;background:#fff;flex:none">`:''}<div><div class="tags"><span class="tag">${esc(r['各周目Tier'])}</span><span class="tag">GS ${esc(String(r['各周目GS門檻（一～六周目）']).split('／')[0])}</span></div><div class="drop"><b>首領</b>${LS('mon',r['首領'])}</div></div></div></div>`).join('')};
+ await loadAll('stages','mons','raids');const D=DB.stages;
+ V().innerHTML=`<div class="panel">${searchBox('打打看：關卡名、怪物…')}<div class="filters">${sel('章節','ch',[...uniq(D.map(r=>r['章節'])),RAIDCH],S.ch)}</div></div><div class="grid" id="list"></div>`;
+ drawList=()=>{const RD=(!S.ch||S.ch==RAIDCH)?DB.raids.filter(r=>hit(r,S.q)):[];document.getElementById('list').innerHTML=D.filter(r=>hit(r,S.q)&&(!S.ch||r['章節']==S.ch)).map(r=>`<div class="it" role="button" tabindex="0" style="${kt(colorOf('stage',r['名稱']))}" data-d="stage" data-id="${esc(r['代號'])}"><div class="hd"><b>${esc(r['名稱'])}</b><small>${esc(r['章節'])} · Lv ${esc(r['等級'])}</small></div><div class="bd">${r['地圖圖片']?`<img src="${DRV(r['地圖圖片'])}" alt="" loading="lazy" style="width:84px;height:84px;object-fit:cover;border-radius:14px;background:#fff;flex:none">`:''}<div><div class="tags"><span class="tag">${esc(r['各周目Tier'])}</span><span class="tag">GS ${esc(String(r['各周目GS門檻（一～六周目）']).split('／')[0])}</span></div><div class="drop"><b>首領</b>${LS('mon',r['首領'])}</div></div></div></div>`).join('')+RD.map(raidCard).join('')};
  drawList();bindFilters();
 };
+const raidCard=r=>`<div class="it" role="button" tabindex="0" style="${kt(colorOf('raid',r['名稱']))}" data-d="raid" data-id="${esc(r['代號'])}"><div class="hd"><b>${esc(r['名稱'])}</b><small>T${esc(r['Tier'])} · 入場 GS ${esc(r['入場GS'])}</small></div><div class="bd"><div><div class="tags"><span class="tag">${esc(r['時間（分）'])} 分鐘</span>${split(r['特性']).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div><div class="drop"><b>首領</b>${LS('mon',r['首領'])}</div><div class="drop"><b>副本卡片</b>${LS('card',r['副本卡片'])}</div></div></div></div>`;
 P.raids=async()=>{
  await loadAll('raids','mons','cards');const D=DB.raids;
  V().innerHTML=`<div class="grid" id="list" style="margin-top:0"></div>`;
- document.getElementById('list').innerHTML=D.map(r=>`<div class="it" role="button" tabindex="0" style="${kt(colorOf('raid',r['名稱']))}" data-d="raid" data-id="${esc(r['代號'])}"><div class="hd"><b>${esc(r['名稱'])}</b><small>T${esc(r['Tier'])} · 入場 GS ${esc(r['入場GS'])}</small></div><div class="bd"><div><div class="tags"><span class="tag">${esc(r['時間（分）'])} 分鐘</span>${split(r['特性']).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div><div class="drop"><b>首領</b>${LS('mon',r['首領'])}</div><div class="drop"><b>副本卡片</b>${LS('card',r['副本卡片'])}</div></div></div></div>`).join('');
+ document.getElementById('list').innerHTML=D.map(raidCard).join('');
 };
 P.jobs=async()=>{
  await loadAll('jobs','skills');const D=DB.jobs;
@@ -378,7 +380,7 @@ const by=(t,f,v)=>(DB[t]||[]).find(x=>x[f]==v);
 const tagN=n=>`<span class="tag">${esc(n)}</span>`;
 const L1={
  mon:n=>{const m=by('mons','名稱',n);return m?lk('mon',m['代號'],n,PC.mons):tagN(n)},
- stage:n=>{const x=by('stages','名稱',n);return x?lk('stage',x['代號'],n,PC.stages):tagN(n)},
+ stage:n=>{const x=by('stages','名稱',n);if(x)return lk('stage',x['代號'],n,PC.stages);const y=by('raids','名稱',n);return y?lk('raid',y['代號'],n,PC.raids):tagN(n)},
  raid:n=>{n=rName(n);const x=by('raids','名稱',n);return x?lk('raid',x['代號'],n,PC.raids):tagN(n)},
  card:n=>{const x=by('cards','名稱',n);return x?lk('card',x['編號'],n,PC.cards):tagN(n)},
  equip:n=>{const x=by('equip','名稱',n);return x?lk('equip',x['編號'],n,PC.equip):tagN(n)},
@@ -389,7 +391,7 @@ async function detailHTML(d){
  await loadAll('equip','cards','mons','stages','raids','jobs','skills','pets');stageChapters();
  const monBy=n=>DB.mons.find(m=>m['名稱']==n),stBy=n=>DB.stages.find(s=>s['名稱']==n);
  const monLinks=s=>split(s).map(n=>monBy(n)?lk('mon',monBy(n)['代號'],n,PC.mons):esc(n)).join(' ')||'—';
- const stLinks=s=>split(s).map(n=>stBy(n)?lk('stage',stBy(n)['代號'],n,PC.stages):`<span class="tag">${esc(n)}</span>`).join(' ')||'—';
+ const stLinks=s=>LS('stage',s);
  if(d.type=='equip'){const r=DB.equip.find(x=>x['編號']==d.id);const k=colorOf('slot',r['部位']);
   return[k,r['名稱'],`<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">${spr('items',r['圖集'],+r['圖集欄'],+r['圖集列'],120)}<div style="flex:1;min-width:240px">${kvHTML({'部位':esc(r['部位']),'武器類型':esc(r['武器類型']),'可用職業':esc(r['可用職業']),'Tier':esc(r['Tier']),'ATK':+r['ATK']?esc(r['ATK']):'','MATK':+r['MATK']?esc(r['MATK']):'','DEF':+r['DEF']?esc(r['DEF']):'','武器等級':esc(r['武器等級']),'裝備等級':esc(r['裝備等級']),'固定詞綴':esc(r['固定詞綴']),'首領掉落':esc(r['首領掉落']),'第三章':esc(r['第三章'])})}</div></div><div class="sec"><h3>掉落怪物</h3><div class="links">${monLinks(r['掉落怪物'])}</div></div><div class="sec"><h3>掉落關卡</h3><div class="links">${stLinks(r['掉落關卡'])}</div></div>${r['團隊副本']?`<div class="sec"><h3>團隊副本</h3><div class="links">${LS('raid',r['團隊副本'])}</div></div>`:''}`]}
  if(d.type=='card'){const r=DB.cards.find(x=>x['編號']==d.id);const k=colorOf('cslot',r['鑲嵌部位']);
