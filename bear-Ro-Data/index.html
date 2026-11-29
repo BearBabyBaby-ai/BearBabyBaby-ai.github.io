@@ -280,7 +280,7 @@ P.cards=async()=>{
 };
 P.mons=async()=>{
  await loadAll('mons','stages','pets','raids');const D=DB.mons;D.forEach(r=>colorOf('mch',r['章節']));
- V().innerHTML=`<div class="panel">${searchBox('打打看：怪物名、關卡…')}<div class="filters">${sel('章節','ch',[...uniq(D.map(r=>r['章節'])).filter(c=>c!=RAIDCH),RAIDCH],S.ch)}${sel('種類','kind',uniq(D.map(r=>r['種類'])),S.kind)}</div><div class="chips"><span class="count" id="cnt"></span></div></div><div class="grid" id="list"></div><button class="more" hidden>再多顯示一些</button>`;
+ V().innerHTML=`<div class="panel">${searchBox('打打看：怪物名、關卡…')}<div class="filters">${sel('章節','ch',[...uniq(DB.stages.map(x=>x['章節'])),...uniq(D.map(r=>r['章節'])).filter(c=>c!=RAIDCH&&!DB.stages.some(x=>x['章節']==c)),RAIDCH],S.ch)}${sel('種類','kind',uniq(D.map(r=>r['種類'])),S.kind)}</div><div class="chips"><span class="count" id="cnt"></span></div></div><div class="grid" id="list"></div><button class="more" hidden>再多顯示一些</button>`;
  drawList=()=>{const L=D.filter(r=>hit(r,S.q)&&(!S.ch||r['章節']==S.ch||(S.ch==RAIDCH&&split(r['出沒關卡']).some(isRaid)))&&(!S.kind||r['種類']==S.kind));document.getElementById('cnt').textContent=`找到 ${L.length} 隻`;
   document.getElementById('list').innerHTML=L.slice(0,LIMIT).map((r,i)=>`<div class="it" role="button" tabindex="0" style="${kt(KEYS[i%20])}" data-d="mon" data-id="${esc(r['代號'])}"><div class="hd"><b>${esc(r['名稱'])}</b><small>${esc(r['種類'])} · ${esc(r['章節'])}</small></div><div class="bd"><div><div class="drop" style="margin-top:0"><b>出沒地</b>${LS('stage',r['出沒關卡'])}</div>${by('pets','掉落怪物',r['名稱'])?`<div class="drop"><b>寵物蛋</b>${L1.pet(by('pets','掉落怪物',r['名稱'])['名稱'])}</div>`:''}</div></div></div>`).join('');
   V().querySelector('.more').hidden=L.length<=LIMIT};
