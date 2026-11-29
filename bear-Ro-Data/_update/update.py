@@ -29,20 +29,26 @@ for name,url in [('wiki','https://github.com/hans-ro-fanwiki/hans-ro-fanwiki.git
     if os.path.isdir(d+'/.git'): sh('git fetch -q --depth 1 origin && git reset -q --hard FETCH_HEAD',d)
     else: sh(f'git clone -q --depth 1 {url} {d}')
 ver={'wiki':sh('git rev-parse --short HEAD',f'{WORK}/wiki').strip(),'kb':sh('git rev-parse --short HEAD',f'{WORK}/kb').strip()}
-idx=get(OFF).decode('utf-8')
-mj=re.search(r'src="\./(build/main-[^"]+\.js)"',idx).group(1)
-open(f'{WORK}/main.js','wb').write(get(OFF+mj)); ver['official']=mj.split('/')[-1]
+OFFOK=True
+try:
+    idx=get(OFF).decode('utf-8')
+    mj=re.search(r'src="\./(build/main-[^"]+\.js)"',idx).group(1)
+    open(f'{WORK}/main.js','wb').write(get(OFF+mj)); ver['official']=mj.split('/')[-1]
+except Exception:
+    OFFOK=False
+    report.append('官方網站維修中或連不上，這次跳過最新消息、圖書館與新圖片，其他來源照常更新')
 # ---------- 2. 產生資料
 sh(f'python3 {HERE}/build.py {WORK}/wiki {WORK}/tables.json {WORK}')
 if not os.path.isdir(f'{HERE}/node_modules'): sh('npm install --silent --no-audit --no-fund',HERE)
-sh(f'node {HERE}/libstatic.mjs {WORK}/main.js {WORK}/library.json')
+if OFFOK: sh(f'node {HERE}/libstatic.mjs {WORK}/main.js {WORK}/library.json')
 sys.path.insert(0,HERE)
 from conv_lib import conv as conv_lib
 from conv_news import conv as conv_news, extract
 from conv_kb import conv as conv_kb
 G=json.load(open(f'{WORK}/tables.json'))
-G['lib']=[['章節代號','章節','副標題','分類','段落標題','類型','內容'],conv_lib(json.load(open(f'{WORK}/library.json')))]
-G['news']=[['版本','日期','標題','分類','標籤','內容'],conv_news(extract(open(f'{WORK}/main.js',encoding='utf-8').read()))]
+if OFFOK:
+    G['lib']=[['章節代號','章節','副標題','分類','段落標題','類型','內容'],conv_lib(json.load(open(f'{WORK}/library.json')))]
+    G['news']=[['版本','日期','標題','分類','標籤','內容'],conv_news(extract(open(f'{WORK}/main.js',encoding='utf-8').read()))]
 G['mech']=[['章節代號','章節','小節','類型','內容'],conv_kb(open(f'{WORK}/kb/index.html',encoding='utf-8').read())]
 # ---------- 3. 讀試算表現況
 def sheet(t):
@@ -144,6 +150,7 @@ for t in ['equip','cards','mons','stages','raids','skills','jobs','talents','pet
         plan.append({'type':'batch','tab':TABS[t][0],'requests':[{'deleteDimension':{'range':{'sheetId':TABS[t][1],'dimension':'ROWS','startIndex':i+1,'endIndex':i+2}}} for i in sorted(gone,reverse=True)]})
 # 整頁型（遊戲機制、圖書館、最新消息）
 for t in ['mech','lib','news']:
+    if t not in G: continue
     gh,gr=G[t];cur=S[t][1:]
     if t=='lib':
         old={(r[0],r[5],r[4]):r for r in cur}
@@ -167,7 +174,7 @@ for t in ['mech','lib','news']:
 import importlib
 for t,(kind,w,h,cols,sub) in {'cards':('cards',225,300,8,'卡片圖集'),'equip':('items',75,100,30,'裝備圖集')}.items():
     rows=NEWIMG[t]
-    if not rows: continue
+    if not rows or not OFFOK: continue
     from PIL import Image
     hd=S[t][0];ii=hd.index('圖集');n=1
     while f'{sub}{n}' in IMGN or (sub=='裝備圖集' and n==1): n+=1
@@ -191,6 +198,9 @@ for t,(kind,w,h,cols,sub) in {'cards':('cards',225,300,8,'卡片圖集'),'equip'
     plan[:]=[s for s in plan if not(s['type']=='batch' and s.get('tab')==TABS[t][0] and 'updateCells' in s['requests'][0] and s['requests'][0]['updateCells']['start']['rowIndex']>=st)]
     write_rows(t,st,[r for r in rows])
 # ---------- 7. 更新時間與版本
+if not OFFOK:
+    try: ver['official']=S['upd'][1][3]
+    except Exception: ver['official']=''
 now=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y/%m/%d %H:%M')
 plan.append({'type':'update_time','range':'更新!A1:D2','values':[['最近更新','粉絲維基版本','知識庫版本','官方版本'],[now,ver['wiki'],ver['kb'],ver['official']]]})
 json.dump({'changed':changed,'report':report,'plan':plan},open(f'{WORK}/plan.json','w'),ensure_ascii=False)
