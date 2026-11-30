@@ -51,11 +51,13 @@ if OFFOK:
     G['news']=[['版本','日期','標題','分類','標籤','內容'],conv_news(extract(open(f'{WORK}/main.js',encoding='utf-8').read()))]
 G['mech']=[['章節代號','章節','小節','類型','內容'],conv_kb(open(f'{WORK}/kb/index.html',encoding='utf-8').read())]
 # ---------- 2a. 團隊副本入場費（官方最新消息「副本入場費」）
+OLDFEE={'V0.18.0'}  # 這版公告的副本入場費已被遊戲內 GM 公告調降，不再採用
 def _fees(news):
     fee={}
     for r in news:
+        if str(r[0]) in OLDFEE: continue
         c=str(r[5]) if len(r)>5 else ''
-        m=re.search(r'副本入場費[：:]([^（(\n]+)',c)
+        m=re.search(r'副本入場費[^：:\n]{0,6}[：:]([^（(\n]+)',c)
         if not m: continue
         f={}
         for seg in m.group(1).split('；'):
@@ -105,7 +107,8 @@ FEE=_fees(G['news'][1] if 'news' in G else S['news'][1:])
 _rh,_rr=G['raids']
 if '入場費' not in _rh:
     _rh.insert(_rh.index('入場GS')+1,'入場費')
-    for r in _rr: r.insert(_rh.index('入場費'),FEE.get(r[_rh.index('名稱')],''))
+    _sh=S['raids'];_old={x[_sh[0].index('名稱')]:x[_sh[0].index('入場費')] for x in _sh[1:]} if '入場費' in _sh[0] else {}
+    for r in _rr: r.insert(_rh.index('入場費'),FEE.get(r[_rh.index('名稱')]) or _old.get(r[_rh.index('名稱')],''))
 IMGN={r[0]:r[1] for r in S['img'][1:]}
 def norm(v):
     if v is None: return ''
