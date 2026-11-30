@@ -202,6 +202,6 @@ if not OFFOK:
     try: ver['official']=S['upd'][1][3]
     except Exception: ver['official']=''
 now=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y/%m/%d %H:%M')
-plan.append({'type':'update_time','range':'更新!A1:D2','values':[['最近更新','粉絲維基版本','知識庫版本','官方版本'],[now,ver['wiki'],ver['kb'],ver['official']]]})
+plan.append({'type':'batch','tab':'更新','requests':[{'updateCells':{'start':{'sheetId':TABS['upd'][1],'rowIndex':1,'columnIndex':0},'rows':[{'values':[cval(v) for v in [now,ver['wiki'],ver['kb'],ver['official']]]}],'fields':'userEnteredValue'}}]})
 json.dump({'changed':changed,'report':report,'plan':plan},open(f'{WORK}/plan.json','w'),ensure_ascii=False)
 print(json.dumps({'changed':changed,'report':report,'steps':len(plan),'time':now,'ver':ver},ensure_ascii=False))
