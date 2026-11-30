@@ -50,6 +50,34 @@ if OFFOK:
     G['lib']=[['章節代號','章節','副標題','分類','段落標題','類型','內容'],conv_lib(json.load(open(f'{WORK}/library.json')))]
     G['news']=[['版本','日期','標題','分類','標籤','內容'],conv_news(extract(open(f'{WORK}/main.js',encoding='utf-8').read()))]
 G['mech']=[['章節代號','章節','小節','類型','內容'],conv_kb(open(f'{WORK}/kb/index.html',encoding='utf-8').read())]
+# ---------- 2b. 三轉職業名稱以遊戲內圖書館「二轉、三轉與轉生」為準
+def _nz(x): return re.sub(r'[\s／/]','',re.sub(r'（[一二三]轉）','',x or ''))
+RENAME={}
+try:
+    talj=json.load(open(f'{WORK}/wiki/public/data/talents.json'))
+    NM={j['job']:j['name'] for j in talj['jobs']}
+    off={}
+    if 'lib' in G:
+        for r in G['lib'][1]:
+            if r[5]=='表格' and r[6].startswith('二轉｜三轉'):
+                for line in r[6].split('\n')[1:]:
+                    c=line.split('｜')
+                    for k in range(0,len(c)-1,2): off[_nz(c[k])]=c[k+1].strip()
+    for j in talj['jobs']:
+        if j.get('rank')==3:
+            o=off.get(_nz(NM.get(j.get('base'),'')))
+            if o and o!=j['name']: RENAME[j['name']]=o
+except Exception as e:
+    report.append('三轉官方名稱比對失敗：'+str(e))
+def _rn(v):
+    if not isinstance(v,str) or not RENAME: return v
+    return '、'.join(RENAME.get(x,x) for x in v.split('、'))
+for t,cols in (('jobs',['名稱']),('skills',['職業']),('talents',['職業']),('equip',['可用職業'])):
+    h,rows=G[t]
+    for cn in cols:
+        if cn in h:
+            ci=h.index(cn)
+            for r in rows: r[ci]=_rn(r[ci])
 # ---------- 3. 讀試算表現況
 def sheet(t):
     gid=TABS[t][1]

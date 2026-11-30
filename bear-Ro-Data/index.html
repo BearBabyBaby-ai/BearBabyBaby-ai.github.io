@@ -17,7 +17,7 @@ a{color:#C2410C}
 .wrap{max-width:1280px;margin:0 auto;padding:20px 24px 40px}
 header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .rk3{font-style:normal;font-size:11px;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--c);color:#fff;opacity:.85}
-.tgrid{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:10px 12px 12px;align-items:center}
+.tgrid{display:grid;grid-template-columns:auto auto 1fr;gap:6px 10px;margin:10px 12px 12px;align-items:center}
 .tgrid>i{font-style:normal;font-size:12px;color:var(--k);border-bottom:2px solid var(--t);padding:0 4px 2px}
 .tnone{color:#bbb;padding-left:10px}
 .gsearch{margin-top:14px}
@@ -333,7 +333,7 @@ P.talents=async()=>{
  const firsts=J.filter(r=>!r['前置職業']);
  const kids=n=>J.filter(r=>r['前置職業']==n);
  const jb=(r,big)=>`<button class="tj ${r['名稱']==job?'on':''} ${big?'big':''}" style="--c:${colorOf('job',r['名稱'])}" data-chip="job|${esc(r['名稱'])}">${jobIcon(r,big?26:22)}<span>${esc(r['名稱'])}</span></button>`;
- const fam=(f,fi)=>{const k2=kids(f['名稱']);const fk=KEYS[(fi*3)%20];return`<div class="tfam" style="${kt(fk)}"><div class="tfh">${jb(f,true)}<small>${(()=>{const all=[...k2,...k2.flatMap(r=>kids(r['名稱']))];const n2=all.filter(r=>r['轉職階段']=='二轉').length,n3=all.filter(r=>r['轉職階段']=='三轉').length;return [n2?n2+' 個二轉':'',n3?n3+' 個三轉':''].filter(Boolean).join(' · ')})()}</small></div><div class="tgrid"><i>二轉</i><i>三轉</i>${k2.map(r=>r['轉職階段']=='三轉'?['',jb(r)]:[jb(r),kids(r['名稱']).map(x=>jb(x)).join('')]).map(([a,b])=>`<div class="c2">${a||'<span class="tnone">—</span>'}</div><div class="c3">${b||'<span class="tnone">—</span>'}</div>`).join('')}</div></div>`};
+ const fam=(f,fi)=>{const k2=kids(f['名稱']);const fk=KEYS[(fi*3)%20];return`<div class="tfam" style="${kt(fk)}"><div class="tfh">${jb(f,true)}<small>${(()=>{const all=[...k2,...k2.flatMap(r=>kids(r['名稱']))];const n2=all.filter(r=>r['轉職階段']=='二轉').length,n3=all.filter(r=>r['轉職階段']=='三轉').length;return [n2?n2+' 個二轉':'',n3?n3+' 個三轉':''].filter(Boolean).join(' · ')})()}</small></div><div class="tgrid"><i>一轉</i><i>二轉</i><i>三轉</i>${k2.map(r=>r['轉職階段']=='三轉'?['',jb(r)]:[jb(r),kids(r['名稱']).map(x=>jb(x)).join('')]).map(([a,b],i)=>`<div class="c1">${i==0?jb(f):''}</div><div class="c2">${a||'<span class="tnone">—</span>'}</div><div class="c3">${b||'<span class="tnone">—</span>'}</div>`).join('')}</div></div>`};
  const sk=DB.skills.filter(s=>split(s['職業']).includes(job));
  const rows=DB.talents.filter(r=>r['職業']==job);const brs=uniq(rows.map(r=>r['分支']));
  const bIcons=String(jr['分支圖示']||'').split('；').map(x=>x.split(',').map(Number));
