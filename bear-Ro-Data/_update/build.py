@@ -21,6 +21,56 @@ STATID={'crit':'critChance','flee':'flee','cd':'haste','spd':'speedMult','area':
 def lab(k):
     k2=STATID.get(k,k); return labels.get(k2,{}).get('label',k.upper())
 JOB={j['id']:j['name'] for j in skj['jobs']}
+# ---------- 三轉天賦中文化（依粉絲維基 src/talent-zh.ts 的規則與路線譯名）
+def _zh_talents():
+    import re as _re
+    ts=open(W+'src/talent-zh.ts',encoding='utf-8').read()
+    body=ts[ts.index('PATH_NAMES'):ts.index('};',ts.index('PATH_NAMES'))]
+    PN={}
+    for m in _re.finditer(r'(\w+):\[\s*((?:\[[^\]]*\],?\s*)+)\]',body):
+        PN[m.group(1)]=[_re.findall(r"'([^']*)'",g) for g in _re.findall(r'\[([^\]]*)\]',m.group(2))]
+    def ac(x):
+        x=x or ''
+        x=x.replace('Flee（迴避）','迴避率');x=_re.sub(r'\bFlee\b','迴避率',x);x=_re.sub(r'\bEXP\b','經驗值',x);return _re.sub(r'\bINT\b','智力',x)
+    def eff(n):
+        src=(n.get('summary') or '').replace('（終極天賦）','').strip()
+        if n.get('ultimate'): return '終極・'+(src or '天賦強化')
+        m=_re.match(r'^(.+?)每級\s*\+',src)
+        if m: return m.group(1).strip().replace('Flee（迴避）','迴避')+'提升'
+        return src if src and not _re.search(r'[A-Za-z]{3}',src) else '天賦效果強化'
+    SO={k['originalName']:k for k in skj['skills'] if k.get('originalName')}
+    PIDS=['s1a','s1b','s2a','s2b']
+    for j in tal['jobs']:
+        rank=j.get('rank') or 1
+        if rank!=3:
+            for b in j['branches']:
+                b['desc']=ac(b.get('desc'))
+                for n in b['talents']:
+                    n['name']=ac(n['name']);n['summary']=ac(n.get('summary'));n['maxEffect']=ac(n.get('maxEffect'));n['notes']=[ac(x) for x in n.get('notes') or []]
+            j['description']=ac(j.get('description'))
+            continue
+        paths=PN[j['job']]
+        for bi,b in enumerate(j['branches']):
+            names=paths[bi]
+            for n in b['talents']:
+                if n.get('learn'):
+                    k=SO[n.get('originalName','')]
+                    n['name']=k['name'];n['summary']='學會技能：'+k['name']+('。'+k['description'] if k.get('description') else '')
+                else:
+                    pi=PIDS.index(n['path']) if n.get('path') in PIDS else -1
+                    pn=names[pi] if pi>=0 else None
+                    n['name']=(pn+'・' if pn else '')+eff(n)
+                    n['summary']=n.get('officialDesc') or n.get('summary')
+                    n['notes']=['路線：'+pn] if pn else []
+            cnt={}
+            for n in b['talents']: cnt[n['name']]=cnt.get(n['name'],0)+1
+            used={}
+            for n in b['talents']:
+                if cnt[n['name']]>1:
+                    used[n['name']]=used.get(n['name'],0)+1; n['name']=n['name']+'（'+str(used[n['name']])+'）'
+            b['desc']='核心技能：'+'、'.join(n['name'] for n in b['talents'] if n.get('learn'))+'。依下方路線選擇強化方向。'
+        j['description']='三轉天賦專精：'+'、'.join(b['name'] for b in j['branches'])+'。'
+_zh_talents()
 JOB.update({'kagerou':'影狼／朧','rebellion':'叛亂者'})
 ST={s['id']:s for s in c['stages']}
 MON={m['id']:m for m in c['monsters']}
