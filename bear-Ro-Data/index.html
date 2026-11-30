@@ -123,6 +123,21 @@ nav.cats button.on{background:var(--c);color:#fff}
 .tfams{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 @media(max-width:900px){.tfams{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.tfams{grid-template-columns:1fr}}
+.ftree{display:flex;flex-direction:column;align-items:center;padding:14px 8px 16px}
+.ftree .fn .tj{border:2px solid var(--k);background:#fff;padding:3px 10px 3px 4px}
+.ftree .fn .tj.on{background:var(--k);color:#fff}
+.ftree .fn .tj span{white-space:normal;text-align:left;max-width:9em}
+.fkids{display:flex;justify-content:center;position:relative;padding-top:14px;width:100%}
+.fkids::before{content:'';position:absolute;top:0;left:50%;height:14px;border-left:2px solid var(--k)}
+.fcol{position:relative;padding:14px 6px 0;display:flex;flex-direction:column;align-items:center;flex:1}
+.fcol::before,.fcol::after{content:'';position:absolute;top:0;width:50%;height:14px;border-top:2px solid var(--k)}
+.fcol::before{right:50%}.fcol::after{left:50%;border-left:2px solid var(--k)}
+.fcol:first-child::before,.fcol:last-child::after{border-top:0}
+.fcol:last-child::before{border-right:2px solid var(--k);border-radius:0 10px 0 0}
+.fcol:first-child::after{border-radius:10px 0 0 0}
+.fcol:only-child{padding-top:0}.fcol:only-child::before,.fcol:only-child::after{display:none}
+.fv{width:0;height:16px;border-left:2px solid var(--k)}
+.fv.skip{height:44px;border-left-style:dashed}
 .trows{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;margin:10px 12px 12px;align-items:center}
 .trows>i{font-style:normal;font-size:12px;color:#fff;background:var(--k);border-radius:999px;padding:2px 8px;text-align:center}
 .trows>div{display:flex;flex-wrap:wrap;gap:4px 6px}
@@ -339,7 +354,7 @@ P.talents=async()=>{
  const firsts=J.filter(r=>!r['前置職業']);
  const kids=n=>J.filter(r=>r['前置職業']==n);
  const jb=(r,big)=>`<button class="tj ${r['名稱']==job?'on':''} ${big?'big':''}" style="--c:${colorOf('job',r['名稱'])}" data-chip="job|${esc(r['名稱'])}">${jobIcon(r,big?26:22)}<span>${esc(r['名稱'])}</span></button>`;
- const fam=(f,fi)=>{const k2=kids(f['名稱']);const fk=KEYS[(fi*3)%20];return`<div class="tfam" style="${kt(fk)}"><div class="tfh">${jb(f,true)}<small>${(()=>{const all=[...k2,...k2.flatMap(r=>kids(r['名稱']))];const n2=all.filter(r=>r['轉職階段']=='二轉').length,n3=all.filter(r=>r['轉職階段']=='三轉').length;return [n2?n2+' 個二轉':'',n3?n3+' 個三轉':''].filter(Boolean).join(' · ')})()}</small></div>${(()=>{const j2=k2.filter(r=>r['轉職階段']!='三轉'),j3=[...k2.filter(r=>r['轉職階段']=='三轉'),...j2.flatMap(r=>kids(r['名稱']))];return`<div class="trows"><i>一轉</i><div>${jb(f)}</div><i>二轉</i><div>${j2.length?j2.map(x=>jb(x)).join(''):'<span class="tnone">—</span>'}</div><i>三轉</i><div>${j3.map(x=>jb(x)).join('')}</div></div>`})()}</div>`};
+ const fam=(f,fi)=>{const k2=kids(f['名稱']);const fk=KEYS[(fi*3)%20];return`<div class="tfam" style="${kt(fk)}"><div class="tfh">${jb(f,true)}<small>${(()=>{const all=[...k2,...k2.flatMap(r=>kids(r['名稱']))];const n2=all.filter(r=>r['轉職階段']=='二轉').length,n3=all.filter(r=>r['轉職階段']=='三轉').length;return [n2?n2+' 個二轉':'',n3?n3+' 個三轉':''].filter(Boolean).join(' · ')})()}</small></div>${(()=>{const j2=k2.filter(r=>r['轉職階段']!='三轉'),d3=k2.filter(r=>r['轉職階段']=='三轉');const cols=[...j2.map(r=>`<div class="fcol"><div class="fn">${jb(r)}</div>${kids(r['名稱']).map(x=>`<div class="fv"></div><div class="fn">${jb(x)}</div>`).join('')}</div>`),...d3.map(x=>`<div class="fcol"><div class="fv skip"></div><div class="fn">${jb(x)}</div></div>`)];return`<div class="ftree"><div class="fn fn1">${jb(f)}</div><div class="fkids">${cols.join('')}</div></div>`})()}</div>`};
  const sk=DB.skills.filter(s=>split(s['職業']).includes(job));
  const rows=DB.talents.filter(r=>r['職業']==job);const brs=uniq(rows.map(r=>r['分支']));
  const bIcons=String(jr['分支圖示']||'').split('；').map(x=>x.split(',').map(Number));
