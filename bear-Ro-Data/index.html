@@ -20,6 +20,16 @@ header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .tgrid{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:10px 12px 12px;align-items:center}
 .tgrid>i{font-style:normal;font-size:12px;color:var(--k);border-bottom:2px solid var(--t);padding:0 4px 2px}
 .tnone{color:#bbb;padding-left:10px}
+.gsearch{margin-top:14px}
+#gres .gg{background:#fff;border:2px solid var(--k);border-radius:18px;margin-bottom:12px;overflow:hidden}
+#gres .gh{background:var(--k);color:#fff;padding:8px 14px;display:flex;justify-content:space-between;align-items:center}
+#gres .gh small{opacity:.9}
+#gres .gi{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--t);background:#fff;padding:9px 14px;cursor:pointer;font:inherit;color:var(--ink)}
+#gres .gi:hover{background:var(--t)}
+#gres .gi small{display:block;color:var(--sub);font-size:12.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gres .gmore{display:block;width:100%;border:0;border-top:1px solid var(--t);background:var(--t);color:var(--k);padding:8px;cursor:pointer;font:inherit}
+#gres .gnone{text-align:center;color:var(--sub);padding:30px}
+#gres mark{background:#FFE08A;color:inherit;border-radius:4px;padding:0 2px}
 .upd{margin-left:auto;background:#fff;border:2px solid var(--line);border-radius:999px;padding:5px 14px;font-size:13px;color:var(--sub)}
 .upd b{font-weight:400;color:#B4231F}
 .logo{width:60px;height:60px;border-radius:18px;object-fit:cover;background:#fff;border:2px solid var(--line)}
@@ -181,7 +191,9 @@ nav.cats button.on{background:var(--c);color:#fff}
   <div class="ttl">RO倖存者 資料查詢<small>HANS 漢斯服 · 裝備、卡片、怪物、關卡、技能、天賦一次查</small></div>
   <div class="upd" id="upd">每天 00:00 更新</div>
  </header>
+ <label class="search gsearch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C99A7A" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gq" type="search" placeholder="全站搜尋：裝備、卡片、怪物、關卡、副本、寵物、職業、技能、天賦、機制、圖書館、消息…" autocomplete="off"></label>
  <nav class="cats" id="cats"></nav>
+ <div id="gres" hidden></div>
  <div id="view"></div>
 </div>
 <nav class="bnav" id="bnav"></nav>
@@ -439,6 +451,48 @@ async function render(){
  const m=L.querySelector('[data-maskclose]');if(m)m.addEventListener('click',e=>{if(e.target===m)closeDetail()});
  document.body.style.overflow=S.detail?'hidden':'';
 }
+/* ---------- 全站搜尋 ---------- */
+const GS=[
+ ['equip','裝備',r=>r['名稱'],r=>[r['部位'],r['武器類型'],r['Tier']].filter(Boolean).join(' · '),r=>openDetail('equip',r['編號'])],
+ ['cards','卡片',r=>r['名稱'],r=>[r['鑲嵌部位'],r['卡片效果']||r['效果']].filter(Boolean).join(' · '),r=>openDetail('card',r['編號'])],
+ ['mons','怪物',r=>r['名稱'],r=>[r['種類'],r['出沒關卡']].filter(Boolean).join(' · '),r=>openDetail('mon',r['代號'])],
+ ['stages','關卡',r=>r['名稱'],r=>[r['章節'],r['首領']].filter(Boolean).join(' · '),r=>openDetail('stage',r['代號'])],
+ ['raids','團隊副本',r=>r['名稱'],r=>['T'+r['Tier'],r['首領']].filter(Boolean).join(' · '),r=>openDetail('raid',r['代號'])],
+ ['pets','寵物',r=>r['名稱'],r=>[r['效果'],r['掉落地']].filter(Boolean).join(' · '),r=>openDetail('pet',r['代號'])],
+ ['jobs','職業',r=>r['名稱'],r=>[r['轉職階段'],r['說明']].filter(Boolean).join(' · '),r=>go({page:'talents',job:r['名稱']})],
+ ['skills','技能',r=>r['名稱'],r=>[r['職業'],r['說明']].filter(Boolean).join(' · '),r=>go({page:'talents',job:split(r['職業'])[0]})],
+ ['talents','天賦',r=>r['天賦'],r=>[r['職業'],r['分支'],r['效果']].filter(Boolean).join(' · '),r=>go({page:'talents',job:r['職業']}),r=>r['職業']+'|'+r['天賦']],
+ ['mech','遊戲機制',r=>r['小節']||r['章節'],r=>[r['章節'],r['內容']].filter(Boolean).join(' · '),r=>go({page:'mech',ch:r['章節']}),r=>r['章節']+'|'+r['小節']],
+ ['lib','圖書館',r=>r['段落標題']||r['章節'],r=>[r['章節'],r['內容']].filter(Boolean).join(' · '),r=>go({page:'lib',ch:r['章節代號']}),r=>r['章節代號']+'|'+r['段落標題']],
+ ['news','最新消息',r=>r['內容'],r=>[r['版本'],r['日期'],r['標題']].filter(Boolean).join(' · '),r=>go({page:'news'})],
+];
+let GOPEN={},GQ='',GRES={};
+const markq=(t,q)=>{const s=String(t||''),i=s.toLowerCase().indexOf(q.toLowerCase());if(i<0)return esc(s);return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length))};
+async function gsearch(q){
+ GQ=q;const box=document.getElementById('gres');
+ if(!q){box.hidden=true;V().hidden=false;return}
+ box.hidden=false;V().hidden=true;box.innerHTML=loadingHTML();
+ await loadAll(...GS.map(g=>g[0]));if(q!==GQ)return;
+ const ql=q.toLowerCase();let total=0;
+ const html=GS.map(([t,label,nm,sub,act,key],gi)=>{
+  const seen=new Set();const a=[],b=[];
+  for(const r of DB[t]||[]){
+   const k=key?key(r):null;if(k){if(seen.has(k))continue}
+   const n=String(nm(r)||'');
+   if(n.toLowerCase().includes(ql)){a.push(r);if(k)seen.add(k)}
+   else if(Object.values(r).join(' ').toLowerCase().includes(ql)){b.push(r);if(k)seen.add(k)}
+  }
+  const L=[...a,...b];GRES[t]=L;total+=L.length;if(!L.length)return'';
+  const show=GOPEN[t]?L:L.slice(0,6);const k=KEYS[(gi*7)%20];
+  return`<div class="gg" style="${kt(k)}"><div class="gh">${label}<small>${L.length} 筆</small></div>${show.map((r,i)=>`<button class="gi" data-g="${t}|${L.indexOf(r)}">${markq(nm(r),q)}<small>${markq(sub(r),q)}</small></button>`).join('')}${L.length>show.length?`<button class="gmore" data-gm="${t}">顯示全部 ${L.length} 筆</button>`:''}</div>`}).join('');
+ box.innerHTML=total?html:`<div class="gnone">找不到「${esc(q)}」相關的資料</div>`;
+ box.querySelectorAll('[data-gm]').forEach(el=>el.onclick=()=>{GOPEN[el.dataset.gm]=1;gsearch(GQ)});
+ box.querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{const [t,i]=el.dataset.g.split('|');const g=GS.find(x=>x[0]==t);const r=GRES[t][+i];
+  if(['equip','cards','mons','stages','raids','pets'].includes(t)){g[4](r);return}
+  const inp=document.getElementById('gq');inp.value='';box.hidden=true;V().hidden=false;GQ='';g[4](r);scrollTo(0,0)});
+}
+{let tmr;const inp=document.getElementById('gq');inp.addEventListener('input',()=>{clearTimeout(tmr);GOPEN={};tmr=setTimeout(()=>gsearch(inp.value.trim()),200)})}
+document.getElementById('cats').addEventListener('click',()=>{const inp=document.getElementById('gq');if(inp.value){inp.value='';gsearch('')}},true);
 render();
 load('upd').then(d=>{const t=d[0]&&d[0]['最近更新'];if(t)document.getElementById('upd').innerHTML=`每天 00:00 更新 · 最近更新 <b>${esc(t)}</b>`}).catch(()=>{});
 </script>
