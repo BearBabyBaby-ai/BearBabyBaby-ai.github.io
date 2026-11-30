@@ -50,6 +50,20 @@ if OFFOK:
     G['lib']=[['章節代號','章節','副標題','分類','段落標題','類型','內容'],conv_lib(json.load(open(f'{WORK}/library.json')))]
     G['news']=[['版本','日期','標題','分類','標籤','內容'],conv_news(extract(open(f'{WORK}/main.js',encoding='utf-8').read()))]
 G['mech']=[['章節代號','章節','小節','類型','內容'],conv_kb(open(f'{WORK}/kb/index.html',encoding='utf-8').read())]
+# ---------- 2a. 團隊副本入場費（官方最新消息「副本入場費」）
+def _fees(news):
+    fee={}
+    for r in news:
+        c=str(r[5]) if len(r)>5 else ''
+        m=re.search(r'副本入場費[：:]([^（(\n]+)',c)
+        if not m: continue
+        f={}
+        for seg in m.group(1).split('；'):
+            mm=re.match(r'\s*(.+?)\s*([\d,.]+\s*萬)\s*$',seg)
+            if mm:
+                for n in mm.group(1).split('、'): f[n.strip()]=re.sub(r'\s+',' ',mm.group(2)).strip()
+        if f: fee=f
+    return fee
 # ---------- 2b. 三轉職業名稱以遊戲內圖書館「二轉、三轉與轉生」為準
 def _nz(x): return re.sub(r'[\s／/]','',re.sub(r'（[一二三]轉）','',x or ''))
 RENAME={}
@@ -87,6 +101,11 @@ def sheet(t):
     while rows and not any(rows[-1]): rows.pop()
     return rows
 S={t:sheet(t) for t in TABS if TABS[t][1]}
+FEE=_fees(G['news'][1] if 'news' in G else S['news'][1:])
+_rh,_rr=G['raids']
+if '入場費' not in _rh:
+    _rh.insert(_rh.index('入場GS')+1,'入場費')
+    for r in _rr: r.insert(_rh.index('入場費'),FEE.get(r[_rh.index('名稱')],''))
 IMGN={r[0]:r[1] for r in S['img'][1:]}
 def norm(v):
     if v is None: return ''
