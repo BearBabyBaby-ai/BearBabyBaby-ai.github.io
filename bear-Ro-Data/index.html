@@ -211,7 +211,7 @@ nav.cats button.on{background:var(--c);color:#fff}
  <header class="top">
   <img class="logo" src="https://lh3.googleusercontent.com/d/1Jko3RuOR6USf1NB5GVgLvXaJmkscdr_x=s0" alt="">
   <div class="ttl">RO倖存者 資料查詢<small>HANS 漢斯服 · 裝備、卡片、怪物、關卡、技能、天賦一次查</small></div>
-  <div class="upd" id="upd">每天 00:00 更新</div>
+  <div class="upd" id="upd">每天 00:00、18:00、19:00、20:00、21:00 更新</div>
  </header>
  <label class="search gsearch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C99A7A" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gq" type="search" placeholder="全站搜尋：裝備、卡片、怪物、關卡、副本、寵物、職業、技能、天賦、機制、圖書館、消息…" autocomplete="off"></label>
  <nav class="cats" id="cats"></nav>
@@ -516,7 +516,7 @@ async function gsearch(q){
 {let tmr;const inp=document.getElementById('gq');inp.addEventListener('input',()=>{clearTimeout(tmr);GOPEN={};tmr=setTimeout(()=>gsearch(inp.value.trim()),200)})}
 document.getElementById('cats').addEventListener('click',()=>{const inp=document.getElementById('gq');if(inp.value){inp.value='';gsearch('')}},true);
 render();
-load('upd').then(d=>{const t=d[0]&&d[0]['最近更新'];if(t)document.getElementById('upd').innerHTML=`每天 00:00 更新 · 最近更新 <b>${esc(t)}</b>`}).catch(()=>{});
+load('upd').then(d=>{const t=d[0]&&d[0]['最近更新'];if(t)document.getElementById('upd').innerHTML=`每天 00:00、18:00、19:00、20:00、21:00 更新 · 最近更新 <b>${esc(t)}</b>`}).catch(()=>{});
 </script>
 </body>
 </html>
