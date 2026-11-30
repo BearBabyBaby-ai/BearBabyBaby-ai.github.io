@@ -35,7 +35,9 @@ header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .logo{width:60px;height:60px;border-radius:18px;object-fit:cover;background:#fff;border:2px solid var(--line)}
 .ttl{font-size:26px;line-height:1.2}
 .ttl small{display:block;font-size:13px;color:var(--sub)}
-nav.cats{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+nav.cats{display:flex;flex-wrap:nowrap;gap:6px;margin:14px 0;overflow-x:auto;scrollbar-width:none}
+nav.cats::-webkit-scrollbar{display:none}
+nav.cats button{flex:0 0 auto;padding:7px 13px!important;font-size:15px!important}
 nav.cats button{border:2px solid var(--c);background:#fff;color:var(--c);border-radius:999px;padding:8px 16px;font-size:16px;cursor:pointer}
 nav.cats button.on{background:var(--c);color:#fff}
 .panel{background:#fff;border:2px solid var(--line);border-radius:26px;padding:18px;box-shadow:0 5px 0 var(--shadow)}
@@ -284,7 +286,7 @@ function bindFilters(){
 let drawList=()=>{};
 function colorLinks(root){root.querySelectorAll('.links').forEach(g=>g.querySelectorAll(':scope>.lk').forEach((b,i)=>b.style.setProperty('--c',KEYS[(i*7)%20])));root.querySelectorAll('.it').forEach((c,ci)=>{const k=getComputedStyle(c).getPropertyValue('--k').trim().toUpperCase();let n=ci*3;c.querySelectorAll('.drop>.lk').forEach(b=>{let col=KEYS[n%20];if(col.toUpperCase()==k)col=KEYS[++n%20];n+=7;b.style.setProperty('--c',col)})})}
 new MutationObserver(()=>colorLinks(V())).observe(document.getElementById('view'),{childList:true,subtree:true});
-function searchBox(ph){return`<label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C99A7A" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input data-q type="search" placeholder="${ph}" value="${esc(S.q||'')}"></label>`}
+function searchBox(ph){return''}
 const hit=(r,q)=>!q||Object.values(r).join(' ').toLowerCase().includes(q.toLowerCase());
 /* ---------- pages ---------- */
 const STAGECH={};
