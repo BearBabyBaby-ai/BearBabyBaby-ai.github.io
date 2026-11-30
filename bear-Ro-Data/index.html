@@ -317,7 +317,7 @@ P.talents=async()=>{
  const jobIcon=(r,dw)=>spr('jobs','職業圖集',+r['圖示欄'],+r['圖示列'],dw);
  const firsts=J.filter(r=>!r['前置職業']);
  const kids=n=>J.filter(r=>r['前置職業']==n);
- const jb=(r,big)=>`<button class="tj ${r['名稱']==job?'on':''} ${big?'big':''}" style="--c:${colorOf('job',r['名稱'])}" data-chip="job|${esc(r['名稱'])}">${jobIcon(r,big?26:22)}<span>${esc(r['名稱'])}</span>${r['轉職階段']=='三轉'?'<i class="rk3">三轉</i>':''}</button>`;
+ const jb=(r,big)=>`<button class="tj ${r['名稱']==job?'on':''} ${big?'big':''}" style="--c:${colorOf('job',r['名稱'])}" data-chip="job|${esc(r['名稱'])}">${jobIcon(r,big?26:22)}<span>${esc(r['名稱'])}</span>${r['轉職階段']=='三轉'&&!String(r['名稱']).includes('三轉')?'<i class="rk3">三轉</i>':''}</button>`;
  const fam=(f,fi)=>{const k2=kids(f['名稱']);const fk=KEYS[(fi*3)%20];return`<div class="tfam" style="${kt(fk)}"><div class="tfh">${jb(f,true)}<small>${(()=>{const all=[...k2,...k2.flatMap(r=>kids(r['名稱']))];const n2=all.filter(r=>r['轉職階段']=='二轉').length,n3=all.filter(r=>r['轉職階段']=='三轉').length;return [n2?n2+' 個二轉':'',n3?n3+' 個三轉':''].filter(Boolean).join(' · ')})()}</small></div><div class="tkids">${k2.map(r=>`<div class="tk2">${jb(r)}${kids(r['名稱']).map(x=>jb(x)).join('')}</div>`).join('')}</div></div>`};
  const sk=DB.skills.filter(s=>split(s['職業']).includes(job));
  const rows=DB.talents.filter(r=>r['職業']==job);const brs=uniq(rows.map(r=>r['分支']));
