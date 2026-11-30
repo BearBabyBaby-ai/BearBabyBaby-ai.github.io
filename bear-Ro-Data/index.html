@@ -120,7 +120,9 @@ nav.cats button.on{background:var(--c);color:#fff}
 .badge{flex:none;font-size:12px;border-radius:8px;padding:1px 8px;height:fit-content;margin-top:3px;color:#fff}
 .ng{padding:8px 16px 0;color:var(--sub);font-size:13px}
 /* talent tree */
-.tfams{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tfams{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:12px}
+.tgrid .tj span{white-space:nowrap}
+@media(max-width:560px){.tfams{grid-template-columns:1fr}}
 .tfam{background:#fff;border:2px solid var(--line);border-radius:20px;padding:10px 12px}
 .tkids{border-left:3px solid var(--line);margin:8px 0 0 14px;padding-left:10px;display:flex;flex-direction:column;gap:6px}
 .tk2{display:flex;flex-wrap:wrap;gap:6px}
