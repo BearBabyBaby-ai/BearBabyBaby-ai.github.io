@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
-<title>熊寶工作中</title>
+<title>熊寶寶工作中</title>
 <script>
 /* 熊寶工作中：直接用熊寶桌寵獨立版的對話框與查詢方式（畫面、程式都從熊寶桌寵讀，桌寵更新這裡也跟著更新）
    查詢一樣交給熊寶系統網頁版處理，只查詢、不寫入 */
@@ -36,11 +36,26 @@
 
   function blobOf(data) { return new Blob([data instanceof Uint8Array ? data : String(data)]); }
 
+  var requestNumber = 0;
   window.desk = {
     ask: function (text) {
+      var request = ++requestNumber;
+      function notify(phase) {
+        parent.postMessage({type: 'baby-query', request: request, phase: phase}, location.origin);
+      }
+      notify('busy');
       return system().then(function (w) {
-        if (!w) return '連不上熊寶系統，請確認網路後再試一次';
-        return w.BearCmd.run(String(text || ''), { query: true });
+        if (!w) {
+          notify('ready');
+          return '連不上熊寶系統，請確認網路後再試一次';
+        }
+        return Promise.resolve(w.BearCmd.run(String(text || ''), {query: true})).then(function (result) {
+          notify('result');
+          return result;
+        });
+      }).catch(function (error) {
+        notify('ready');
+        throw error;
       });
     },
     /* 下載：存到瀏覽器的「下載」資料夾 */
@@ -63,7 +78,7 @@
 
   /* 讀熊寶桌寵的對話框畫面，換成這裡的網址後顯示，再載入它的程式 */
   fetch(PET + 'desk.html?' + Date.now(), { cache: 'no-store' })
-    .then(function (r) { return r.text(); })
+    .then(function (r) { if (!r.ok) throw new Error('desk unavailable'); return r.text(); })
     .then(function (html) {
       html = html
         .replace(/<meta[^>]+Content-Security-Policy[^>]*>/i, '')
@@ -81,6 +96,9 @@
       s.src = PET + 'desk.js?' + Date.now();
       document.body.appendChild(s);
       system();
+    }).catch(function () {
+      document.body.textContent = '查詢介面暫時無法載入，請重新整理後再試。';
+      document.body.style.cssText = 'font:16px/1.7 system-ui,sans-serif;padding:16px;color:#352b21';
     });
 })();
 </script>

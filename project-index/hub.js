@@ -1,0 +1,242 @@
+import { CATS, load, esc } from './systems.js';
+
+const get = id => document.getElementById(id);
+const places = get('places');
+const room = get('office-screen');
+const shortcut = get('baby-shortcut');
+const systemFrame = get('sysv');
+const side = get('side');
+const info = get('info');
+const queryPanel = get('query-panel');
+const desk = get('desk');
+const pause = get('pause');
+const eventStatus = get('event-status');
+
+const pins = {
+  '熊熊綜合系統': [[13.3, 28.5], [13.3, 34.8], '#3f6b9a'],
+  '熊寶系統': [[50.8, 28.3], [50.8, 32.5], '#ae6b24'],
+  '2027澎湖元宵': [[32.5, 39], [32.5, 34.8], '#a93942'],
+  '熊熊澎湖之旅': [[80.7, 29.2], [80.7, 34.3], '#4b8250'],
+  '澎湖資訊推薦': [[14.5, 70.4], [14.5, 66.1], '#946718'],
+  '澎湖報價系統': [[66, 62], [66, 67.4], '#a12a62'],
+  '熊寶小資訊': [[89.2, 53.1], [92.6, 57.7], '#407e8d'],
+  '熊寶桌寵': [[88.5, 94.6], [88.5, 90.6], '#704da1']
+};
+const features = new Set(CATS.flatMap(([, , group]) => group.map(([name]) => name)));
+let systems = [];
+let activeSystem = '';
+let detail = null;
+let queryOpen = false;
+let lastRequest = 0;
+let queryPhase = 'closed';
+let queryFocus = null;
+
+function systemByName(name) {
+  return systems.find(system => system.n === name);
+}
+
+function setLocation(element, [x, y]) {
+  element.style.left = x + '%';
+  element.style.top = y + '%';
+}
+
+function showPins() {
+  const guides = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  guides.classList.add('map-lines');
+  guides.setAttribute('viewBox', '0 0 100 100');
+  guides.setAttribute('preserveAspectRatio', 'none');
+  guides.setAttribute('aria-hidden', 'true');
+  const markers = [guides];
+  let extra = 0;
+  for (const system of systems) {
+    const x = 30 + (extra % 4) * 15;
+    const y = 82 + (Math.floor(extra / 4) % 3) * 6;
+    const pin = pins[system.n] ?? [[x, y], [x, y + 3], '#5d7765'];
+    if (!pins[system.n]) extra++;
+    const [at, foot, color] = pin;
+    const line = document.createElementNS(guides.namespaceURI, 'line');
+    const [x1, y1] = at;
+    const [x2, y2] = foot;
+    line.setAttribute('x1', x1);
+    line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2);
+    line.setAttribute('y2', y2);
+    guides.append(line);
+
+    const pinDot = document.createElement('span');
+    pinDot.className = 'map-pin';
+    pinDot.setAttribute('aria-hidden', 'true');
+    setLocation(pinDot, foot);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'map-sign';
+    button.dataset.system = system.n;
+    button.setAttribute('aria-pressed', String(system.n === activeSystem));
+    button.style.setProperty('--sign-color', color);
+    setLocation(button, at);
+    const dot = document.createElement('span');
+    dot.className = 'map-sign-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    button.append(dot, system.n === '2027澎湖元宵' ? '2027 澎湖元宵' : system.n);
+    button.addEventListener('click', () => selectSystem(system.n));
+    markers.push(pinDot, button);
+  }
+  places.replaceChildren(...markers);
+}
+
+function setSystemFrame(system) {
+  const web = system && new URL(system.u).hostname !== 'github.com';
+  room.hidden = Boolean(web);
+  systemFrame.hidden = !web;
+  shortcut.hidden = !web;
+  pause.hidden = Boolean(web);
+  if (web && systemFrame.dataset.url !== system.u) {
+    systemFrame.src = system.u;
+    systemFrame.dataset.url = system.u;
+  }
+  if (web) systemFrame.title = system.n;
+  for (const button of places.querySelectorAll('.map-sign')) {
+    button.setAttribute('aria-pressed', String(button.dataset.system === activeSystem));
+  }
+  fitSystem();
+}
+
+function fitSystem() {
+  const width = get('wrap').clientWidth;
+  const desktop = !systemFrame.hidden && systemFrame.dataset.url?.includes('/penghu-food/') && width > 0 && width < 1100;
+  if (desktop) {
+    const factor = width / 1100;
+    systemFrame.style.width = '1100px';
+    systemFrame.style.height = get('wrap').clientHeight / factor + 'px';
+    systemFrame.style.transformOrigin = '0 0';
+    systemFrame.style.transform = 'scale(' + factor + ')';
+    systemFrame.style.flex = 'none';
+  } else {
+    for (const property of ['width','height','transformOrigin','transform','flex']) systemFrame.style[property] = '';
+  }
+}
+
+function renderSide() {
+  queryPanel.hidden = !queryOpen;
+  info.hidden = queryOpen || !detail;
+  side.hidden = queryPanel.hidden && info.hidden;
+  shortcut.setAttribute('aria-pressed', String(queryOpen));
+  if (!info.hidden) {
+    const close = '<button type="button" class="close" aria-label="關閉系統資訊">×</button>';
+    const tags = (items, type) => '<div class="tags">' + items.map(([id, label]) =>
+      '<button type="button" data-' + type + '="' + esc(id) + '">' + esc(label) + '</button>').join('') + '</div>';
+    if (detail.kind === 'system') {
+      const system = systemByName(detail.name);
+      if (!system) { detail = null; renderSide(); return; }
+      const owns = system.f.filter(feature => features.has(feature));
+      const shared = systems.filter(other => other.n !== system.n).map(other =>
+        [other.n, owns.filter(feature => other.f.includes(feature)).length])
+        .filter(([, count]) => count > 0).sort((a, b) => b[1] - a[1]);
+      info.innerHTML = close + '<h2>' + esc(system.n) + '</h2><h3>功能（' + owns.length + '）</h3>' +
+        tags(owns.map(name => [name, name]), 'feature') + '<h3>共用功能的系統</h3>' +
+        tags(shared.map(([name, count]) => [name, name + ' · ' + count + ' 項']), 'system') +
+        '<p><a href="' + esc(system.u) + '" target="_blank" rel="noopener">' +
+        (new URL(system.u).hostname === 'github.com' && system.n === '熊寶桌寵' ? '開啟安裝下載頁' : '開啟系統') + '</a></p>';
+    } else {
+      const owners = systems.filter(system => system.f.includes(detail.name));
+      info.innerHTML = close + '<h2>' + esc(detail.name) + '</h2><h3>有這項功能的系統（' + owners.length + '）</h3>' +
+        tags(owners.map(system => [system.n, system.n]), 'system');
+    }
+  }
+  requestAnimationFrame(fitSystem);
+}
+
+function setQueryPhase(phase) {
+  queryPhase = phase;
+  document.dispatchEvent(new CustomEvent('office-query-phase', {detail: phase}));
+  const image = shortcut.querySelector('img');
+  const name = phase === 'closed' ? 'baby-idle' : phase === 'result' ? 'baby-work-wave' : 'baby-work-tap';
+  image.setAttribute('src', 'office/assets/' + name + '.webp');
+}
+
+function showQuery(open, restoreFocus = false) {
+  queryOpen = open;
+  setQueryPhase(open ? 'ready' : 'closed');
+  if (open && !desk.hasAttribute('src')) desk.src = 'desk.html?office=1';
+  renderSide();
+  if (open) get('close-query').focus();
+  else if (restoreFocus && queryFocus?.isConnected && !queryFocus.hidden) queryFocus.focus();
+}
+function toggleQuery(origin) {
+  if (!queryOpen) queryFocus = origin;
+  showQuery(!queryOpen, true);
+}
+function selectSystem(name) {
+  const system = systemByName(name);
+  if (!system) return;
+  if (queryOpen) showQuery(false);
+  if (activeSystem === name) { reset(); return; }
+  activeSystem = name;
+  detail = {kind:'system', name};
+  setSystemFrame(system);
+  renderSide();
+}
+function reset() {
+  activeSystem = '';
+  detail = null;
+  showQuery(false);
+  setSystemFrame(null);
+  room.querySelector('.office-scroll').scrollLeft = 0;
+  systemFrame.removeAttribute('src');
+  delete systemFrame.dataset.url;
+}
+document.addEventListener('office-query-toggle', event => toggleQuery(event.detail));
+shortcut.addEventListener('click', () => toggleQuery(shortcut));
+get('close-query').addEventListener('click', () => showQuery(false, true));
+get('bHome').addEventListener('click', reset);
+get('home-link').addEventListener('click', event => { event.preventDefault(); reset(); });
+window.deskMini = () => {};
+window.deskMax = () => {};
+info.addEventListener('click', event => {
+  const target = event.target.closest('button');
+  if (!target) return;
+  if (target.dataset.feature) { detail = {kind:'feature', name:target.dataset.feature}; renderSide(); }
+  else if (target.dataset.system) {
+    const system = systemByName(target.dataset.system);
+    if (system) { activeSystem = system.n; detail = {kind:'system', name:system.n}; setSystemFrame(system); renderSide(); }
+  } else if (target.classList.contains('close')) { detail = null; renderSide(); }
+});
+window.addEventListener('message', event => {
+  const data = event.data;
+  if (event.origin !== location.origin || event.source !== desk.contentWindow || data?.type !== 'baby-query') return;
+  if (!Number.isInteger(data.request) || data.request < lastRequest) return;
+  lastRequest = data.request;
+  if (!queryOpen || !['busy','ready','result'].includes(data.phase)) return;
+  setQueryPhase(data.phase);
+  if (data.phase === 'result') {
+    const request = lastRequest;
+    setTimeout(() => { if (queryOpen && lastRequest === request && queryPhase === 'result') setQueryPhase('ready'); }, 1400);
+  }
+});
+new ResizeObserver(fitSystem).observe(get('wrap'));
+
+function setSystems(records) {
+  const byName = new Map(records.map(item => [item.n, item]));
+  systems = [...Object.keys(pins).map(name => byName.get(name)).filter(Boolean),
+    ...records.filter(item => !Object.hasOwn(pins,item.n))];
+  showPins();
+  if (detail && !queryOpen) renderSide();
+}
+try {
+  const saved = await fetch('data.json').then(response => {
+    if (!response.ok) throw new Error('Catalog unavailable');
+    return response.json();
+  });
+  setSystems(saved.systems);
+  eventStatus.textContent = '點門牌開啟系統，點熊寶寶查詢。';
+} catch {
+  eventStatus.textContent = '正在讀取系統入口。';
+}
+try {
+  const current = await load();
+  setSystems(current);
+  if (eventStatus.textContent === '正在讀取系統入口。') eventStatus.textContent = '點門牌開啟系統，點熊寶寶查詢。';
+} catch {
+  if (!systems.length) eventStatus.textContent = '無法讀取系統入口，請重新整理。';
+}
