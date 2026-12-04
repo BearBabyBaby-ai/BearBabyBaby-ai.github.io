@@ -121,13 +121,23 @@ def rgb(h,f=0):
     return {'red':r/255,'green':g/255,'blue':b/255}
 def cval(v):
     if isinstance(v,(int,float)) and not isinstance(v,bool): return {'userEnteredValue':{'numberValue':v}}
-    return {'userEnteredValue':{'stringValue':norm(v)}}
+    v=norm(v)
+    return {'userEnteredValue':{'stringValue':v}} if v!='' else {}
 def write_rows(t,start,rows):
     gid=TABS[t][1]
     for i in range(0,len(rows),80):
         ch=rows[i:i+80]
         plan.append({'type':'batch','tab':TABS[t][0],'requests':[{'updateCells':{'start':{'sheetId':gid,'rowIndex':start+i,'columnIndex':0},
           'rows':[{'values':[cval(v) for v in r]} for r in ch],'fields':'userEnteredValue'}}]})
+CELLQ=[]
+def write_cells(t,ri,cols,row):
+    gid=TABS[t][1];cols=sorted(set(cols));runs=[]
+    for c in cols:
+        if runs and c==runs[-1][1]+1: runs[-1][1]=c
+        else: runs.append([c,c])
+    for a,b in runs:
+        plan.append({'type':'batch','tab':TABS[t][0],'requests':[{'updateCells':{'start':{'sheetId':gid,'rowIndex':ri,'columnIndex':a},
+          'rows':[{'values':[cval(v) for v in row[a:b+1]]}],'fields':'userEnteredValue'}}]})
 def fmt_rows(t,start,rows,allrows):
     gid=TABS[t][1];cc=CAT.get(t);cmap={}
     def col(i,r):
@@ -156,14 +166,34 @@ KEYF={'equip':lambda r:norm(r[0]),'cards':lambda r:norm(r[0]),'mons':lambda r:no
  'skills':lambda r:norm(r[0]),'jobs':lambda r:norm(r[0]),'pets':lambda r:norm(r[0]),'talents':lambda r:'|'.join(norm(r[k]) for k in (0,1,3,4,14))}
 SHEETOWN={'equip':['圖集','圖集欄','圖集列'],'cards':['圖集','圖集欄','圖集列'],'stages':['地圖圖片']}
 changed={}
+def _runs(ix):
+    out=[]
+    for i in ix:
+        if out and i==out[-1][1]+1: out[-1][1]=i
+        else: out.append([i,i])
+    return out
 for t in ['equip','cards','mons','stages','raids','skills','jobs','talents','pets']:
     gh,gr=G[t];cur=S[t];sh_h=cur[0];body=cur[1:]
+    if t=='talents' and len(gr)==len(body):
+        idx=[sh_h.index(h) if h in sh_h else None for h in gh];tch=[]
+        for i,r in enumerate(gr):
+            row=list(body[i])+['']*(len(sh_h)-len(body[i]));d=False;cc=[]
+            for j,h in enumerate(gh):
+                si=idx[j]
+                if si is None: continue
+                gv=norm(r[j])
+                if h in ('圖示欄','圖示列') and gv=='': continue
+                if gv!=norm(row[si]): row[si]=r[j];d=True;cc.append(si)
+            if d: body[i]=row;tch.append(i);write_cells(t,i+1,cc,row)
+        if tch:
+            changed[t]=(len(tch),0,0)
+        continue
     pos={KEYF[t](r):i for i,r in enumerate(body)}
     out=[list(r)+['']*(len(sh_h)-len(r)) for r in body];touched=[];new=[];seen=set()
     for r in gr:
         k=KEYF[t]([norm(v) for v in r]);seen.add(k)
         if k in pos:
-            row=out[pos[k]];diff=False
+            row=out[pos[k]];diff=False;cc=[]
             for j,h in enumerate(gh):
                 if h not in sh_h: continue
                 si=sh_h.index(h)
@@ -171,8 +201,8 @@ for t in ['equip','cards','mons','stages','raids','skills','jobs','talents','pet
                 gv=norm(r[j])
                 if gv!=norm(row[si]):
                     if h in ('圖示欄','圖示列') and gv=='' : continue
-                    row[si]=r[j];diff=True
-            if diff: touched.append(pos[k])
+                    row[si]=r[j];diff=True;cc.append(si)
+            if diff: touched.append(pos[k]);CELLQ.append((t,pos[k]+1,cc,row))
         else:
             row=['']*len(sh_h)
             for j,h in enumerate(gh):
@@ -187,7 +217,7 @@ for t in ['equip','cards','mons','stages','raids','skills','jobs','talents','pet
     if not(touched or new or gone): continue
     changed[t]=(len(touched),len(new),len(gone))
     allrows=out+new
-    for i in sorted(touched): write_rows(t,i+1,[out[i]]); fmt_rows(t,i+1,[out[i]],allrows)
+    for (tt,ri,cc,row) in [q for q in CELLQ if q[0]==t]: write_cells(tt,ri,cc,row)
     if new:
         plan.append({'type':'batch','tab':TABS[t][0],'requests':[{'appendDimension':{'sheetId':TABS[t][1],'dimension':'ROWS','length':len(new)+5}}]})
         st=len(body)+1
@@ -253,5 +283,14 @@ if not OFFOK:
     except Exception: ver['official']=''
 now=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y/%m/%d %H:%M')
 plan.append({'type':'batch','tab':'更新','requests':[{'updateCells':{'start':{'sheetId':TABS['upd'][1],'rowIndex':1,'columnIndex':0},'rows':[{'values':[cval(v) for v in [now,ver['wiki'],ver['kb'],ver['official']]]}],'fields':'userEnteredValue'}}]})
+_m=[];_cur=None;_sz=0
+for st in plan:
+    if st['type']!='batch': _m.append(st); continue
+    for rq in st['requests']:
+        L=len(json.dumps(rq,ensure_ascii=False))
+        if _cur is None or _sz+L>60000:
+            _cur={'type':'batch','requests':[]};_m.append(_cur);_sz=0
+        _cur['requests'].append(rq);_sz+=L
+plan=_m
 json.dump({'changed':changed,'report':report,'plan':plan},open(f'{WORK}/plan.json','w'),ensure_ascii=False)
 print(json.dumps({'changed':changed,'report':report,'steps':len(plan),'time':now,'ver':ver},ensure_ascii=False))
