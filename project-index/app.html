@@ -7,7 +7,7 @@
   <title>熊寶總控系統</title>
   <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="office/scene.css?v=1">
-  <link rel="stylesheet" href="hub.css?v=2">
+  <link rel="stylesheet" href="hub.css?v=1">
   <script defer src="office/wardrobe.js?v=1"></script>
   <script defer src="office/office.js?v=1"></script>
   <script defer src="hub.js?v=2" type="module"></script>
@@ -20,7 +20,6 @@
     </a>
     <div id="header-actions">
       <button id="pause" type="button" aria-pressed="false"><span id="pause-text">暫停動畫</span></button>
-      <button type="button" id="baby-shortcut" aria-label="熊寶寶查詢" title="熊寶寶查詢" aria-pressed="false" hidden><img src="office/assets/baby-idle.webp" alt="" draggable="false"></button>
       <button id="bHome" type="button">回復原始狀態</button>
     </div>
   </header>
@@ -42,6 +41,9 @@
         </div>
       </div>
       <iframe id="sysv" title="系統畫面" hidden></iframe>
+      <button type="button" id="baby-shortcut" aria-label="熊寶寶查詢" aria-pressed="false" hidden>
+        <img src="office/assets/baby-idle.webp" alt="" draggable="false">
+      </button>
     </div>
     <aside id="side" aria-label="系統資訊" hidden>
       <div id="info" hidden></div>
