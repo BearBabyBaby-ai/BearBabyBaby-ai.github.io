@@ -1,4 +1,4 @@
-import { CATS, load, esc } from './systems.js';
+import { CATS, load, esc } from './systems.js?v=2';
 
 const get = id => document.getElementById(id);
 const places = get('places');
