@@ -16,13 +16,8 @@ a:focus-visible,button:focus-visible { outline:3px solid #b65f27; outline-offset
 #header-actions { display:flex; justify-content:flex-end; align-items:center; gap:7px; flex-wrap:wrap; }
 #header-actions button,.office-controls button { border:1px solid var(--line); background:#fff8eb; color:#3e3528; border-radius:7px; padding:5px 10px; font-size:14px; white-space:nowrap; min-height:36px; }
 #header-actions button:hover,.office-controls button:hover { background:#f8e5be; }
-main { flex:1; display:flex; justify-content:center; min-width:0; min-height:0; gap:12px; padding:0 clamp(12px,2.8vw,42px) 14px; }
+main { flex:1; display:flex; min-width:0; min-height:0; gap:12px; padding:0 clamp(12px,2.8vw,42px) 14px; }
 #wrap { flex:1; min-width:0; position:relative; display:flex; flex-direction:column; }
-/* 熊寶寶工作中／系統資訊打開時：辦公室照畫面高度等比例，剩下的寬度都給右側，表格不被切掉 */
-@media (min-width:761px) {
-  main:has(#side:not([hidden])) #wrap:not(:has(#sysv:not([hidden]))) { flex:0 1 auto; width:calc((100dvh - 136px) * 1.5); }
-  main:not(:has(#sysv:not([hidden]))) #side { flex:1 1 380px; max-width:640px; }
-}
 .office-screen { min-height:0; display:flex; flex-direction:column; margin-inline:auto; width:100%; max-width:min(100%, calc((100dvh - 136px) * 1.5)); }
 .office-scroll { overflow:auto; border:1px solid #63513a; border-radius:16px; box-shadow:0 7px 18px #49351d30; }
 .scene { height:auto; min-width:540px; }
@@ -31,7 +26,8 @@ main { flex:1; display:flex; justify-content:center; min-width:0; min-height:0; 
 #sysv { width:100%; height:100%; flex:1; display:block; border:1px solid var(--line); border-radius:12px; background:#fff; }
 #baby-shortcut { position:absolute; right:8px; bottom:7px; background:transparent; padding:0; border:0; border-radius:14px; width:clamp(64px,9vw,95px); aspect-ratio:1; }
 #baby-shortcut img { width:100%; height:100%; filter:drop-shadow(0 2px 3px #281d1370); }
-#side { display:flex; flex-direction:column; flex:0 0 auto; width:min(380px,35vw); min-width:0; border:1px solid var(--line); border-radius:12px; background:#fffbf1; overflow:hidden; }
+/* 熊寶寶工作中：寬度和熊寶桌寵的對話框一樣 436 */
+#side { display:flex; flex-direction:column; flex:0 0 auto; width:436px; min-width:0; border:1px solid var(--line); border-radius:12px; background:#fffbf1; overflow:hidden; }
 #side h2 { margin:0; font-size:18px; line-height:1.4; }
 #info { overflow:auto; padding:14px; }
 #info h3 { margin:18px 0 6px; font-size:14px; }
