@@ -84,11 +84,8 @@
         .replace(/<meta[^>]+Content-Security-Policy[^>]*>/i, '')
         .replace(/<script[^>]*desk\.js[^>]*><\/script>/i, '')
         .replace(/src="bear-icon\.png"/, 'src="' + PET + 'bear-icon.png"');
-      /* 融入專案索引的右側資訊窗格：拿掉獨立視窗的外框和標題列，配色維持熊寶桌寵對話框原本的樣子 */
-      html = html.replace('</head>', '<style>' +
-        '#card{inset:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}' +
-        'header{display:none!important}html,body{background:transparent!important}' +
-        '</style></head>');
+      /* 和熊寶桌寵的對話框一樣：外框、標題列、－ 縮小、□ 放到最大都照原樣，只把標題換成熊寶寶工作中 */
+      html = html.replace('<span>熊寶工作中</span>', '<span>熊寶寶工作中</span>');
       var keep = window.desk;
       document.open(); document.write(html); document.close();
       window.desk = keep;

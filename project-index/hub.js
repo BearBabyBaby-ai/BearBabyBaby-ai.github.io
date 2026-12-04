@@ -117,10 +117,26 @@ function fitSystem() {
   }
 }
 
+/* 熊寶寶工作中浮在底板上：一般在右下角，縮小只留標題列在最右下角，放到最大蓋滿底板 */
+function placeQuery() {
+  if (queryPanel.hidden) return;
+  const wrap = get('wrap').getBoundingClientRect();
+  const base = (room.hidden ? systemFrame : room.querySelector('.office-scroll')).getBoundingClientRect();
+  const s = queryPanel.style;
+  const gap = queryPanel.classList.contains('max') ? 0 : 8;
+  s.right = (wrap.right - base.right + gap) + 'px';
+  s.bottom = (wrap.bottom - base.bottom + gap) + 'px';
+  if (queryPanel.classList.contains('max')) { s.left = (base.left - wrap.left) + 'px'; s.top = (base.top - wrap.top) + 'px'; }
+  else s.left = s.top = '';
+}
+window.deskMini = on => { queryPanel.classList.toggle('mini', !!on); if (on) queryPanel.classList.remove('max'); placeQuery(); };
+window.deskMax = on => { queryPanel.classList.toggle('max', !!on); if (on) queryPanel.classList.remove('mini'); placeQuery(); };
+
 function renderSide() {
   queryPanel.hidden = !queryOpen;
   info.hidden = queryOpen || !detail;
-  side.hidden = queryPanel.hidden && info.hidden;
+  side.hidden = info.hidden;
+  placeQuery();
   shortcut.setAttribute('aria-pressed', String(queryOpen));
   if (!info.hidden) {
     const close = '<button type="button" class="close" aria-label="關閉系統資訊">×</button>';
@@ -160,7 +176,7 @@ function showQuery(open, restoreFocus = false) {
   setQueryPhase(open ? 'ready' : 'closed');
   if (open && !desk.hasAttribute('src')) desk.src = 'desk.html?office=1';
   renderSide();
-  if (open) get('close-query').focus();
+  if (open) { try { if (queryPanel.classList.contains('mini')) desk.contentWindow.deskFocus?.(false); } catch {} desk.focus(); }
   else if (restoreFocus && queryFocus?.isConnected && !queryFocus.hidden) queryFocus.focus();
 }
 function toggleQuery(origin) {
@@ -188,11 +204,8 @@ function reset() {
 }
 document.addEventListener('office-query-toggle', event => toggleQuery(event.detail));
 shortcut.addEventListener('click', () => toggleQuery(shortcut));
-get('close-query').addEventListener('click', () => showQuery(false, true));
 get('bHome').addEventListener('click', reset);
 get('home-link').addEventListener('click', event => { event.preventDefault(); reset(); });
-window.deskMini = () => {};
-window.deskMax = () => {};
 info.addEventListener('click', event => {
   const target = event.target.closest('button');
   if (!target) return;
@@ -214,7 +227,7 @@ window.addEventListener('message', event => {
     setTimeout(() => { if (queryOpen && lastRequest === request && queryPhase === 'result') setQueryPhase('ready'); }, 1400);
   }
 });
-new ResizeObserver(fitSystem).observe(get('wrap'));
+new ResizeObserver(() => { fitSystem(); placeQuery(); }).observe(get('wrap'));
 
 function setSystems(records) {
   const byName = new Map(records.map(item => [item.n, item]));
