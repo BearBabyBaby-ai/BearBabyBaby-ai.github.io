@@ -248,7 +248,7 @@ function setSystems(records) {
   if (detail && !queryOpen) renderSide();
 }
 try {
-  const saved = await fetch('data.json').then(response => {
+  const saved = await fetch('data.json?' + Date.now(), { cache: 'no-store' }).then(response => {
     if (!response.ok) throw new Error('Catalog unavailable');
     return response.json();
   });
