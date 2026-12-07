@@ -17,15 +17,15 @@ const phone = matchMedia('(max-width:760px)');
 const hint = () => phone.matches ? '點門牌開啟系統，點熊寶寶查詢。' : '點右邊系統名稱開啟系統，點熊寶寶查詢。';
 
 const pins = {
-  '熊熊綜合系統': [[13.3, 28.5], [13.3, 34.8], '#3f6b9a'],
-  '熊寶系統': [[50.8, 28.3], [50.8, 32.5], '#ae6b24'],
-  '2027澎湖元宵': [[32.5, 39], [32.5, 34.8], '#a93942'],
-  '熊熊澎湖之旅': [[80.7, 29.2], [80.7, 34.3], '#4b8250'],
-  '澎湖資訊推薦': [[14.5, 70.4], [14.5, 66.1], '#946718'],
-  '澎湖報價系統': [[66, 62], [66, 67.4], '#a12a62'],
-  '熊寶小資訊': [[89.2, 53.1], [92.6, 57.7], '#407e8d'],
-  '熊寶桌寵': [[88.5, 94.6], [88.5, 90.6], '#704da1'],
-  '澎湖電影場景之旅': [[13, 94.6], [13, 90.6], '#c4641c']
+  '熊熊綜合系統': [[13.3, 28.5], [13.3, 34.8], '#1565c0'],
+  '熊寶系統': [[50.8, 28.3], [50.8, 32.5], '#8d5524'],
+  '2027澎湖元宵': [[32.5, 39], [32.5, 34.8], '#c62828'],
+  '熊熊澎湖之旅': [[80.7, 29.2], [80.7, 34.3], '#2e7d32'],
+  '澎湖資訊推薦': [[14.5, 70.4], [14.5, 66.1], '#9a7d0a'],
+  '澎湖報價系統': [[66, 62], [66, 67.4], '#455a64'],
+  '熊寶小資訊': [[89.2, 53.1], [92.6, 57.7], '#00838f'],
+  '熊寶桌寵': [[88.5, 94.6], [88.5, 90.6], '#6a1b9a'],
+  '澎湖電影場景之旅': [[13, 94.6], [13, 90.6], '#e65100']
 };
 const features = new Set(CATS.flatMap(([, , group]) => group.map(([name]) => name)));
 let systems = [];
@@ -120,6 +120,7 @@ function setSystemFrame(system) {
     button.setAttribute('aria-pressed', String(button.dataset.system === activeSystem));
   }
   fitSystem();
+  fitList();
 }
 
 function fitSystem() {
@@ -258,7 +259,14 @@ window.addEventListener('message', event => {
   }
 });
 phone.addEventListener('change', () => { if (systems.length && /^點/.test(eventStatus.textContent)) eventStatus.textContent = hint(); });
-new ResizeObserver(() => { fitSystem(); placeQuery(); }).observe(get('wrap'));
+/* 電腦端右邊系統名稱的高度跟辦公室（或系統畫面）一樣高，上下對齊 */
+function fitList() {
+  const base = room.hidden ? systemFrame : room.querySelector('.office-scroll');
+  sysList.style.height = base.offsetHeight ? base.offsetHeight + 'px' : '';
+}
+const watch = new ResizeObserver(() => { fitSystem(); placeQuery(); fitList(); });
+watch.observe(get('wrap'));
+watch.observe(room.querySelector('.office-scroll'));
 
 function setSystems(records) {
   const byName = new Map(records.map(item => [item.n, item]));

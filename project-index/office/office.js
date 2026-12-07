@@ -102,7 +102,7 @@ feedingArt.className = 'feeding-art';
 feedingArt.hidden = true;
 feedingArt.style.left = meal.center[0] + '%';
 feedingArt.style.top = meal.center[1] + '%';
-feedingArt.style.setProperty('--adult-size', adultWidth + 'cqw');
+feedingArt.style.setProperty('--adult-size', 'calc(' + adultWidth + ' * var(--u, 1cqw))');
 feedingArt.style.zIndex = String(Math.round(meal.center[1] * 10));
 const feedingImages = ['a', 'b'].map(frame => {
   const image = document.createElement('img');
@@ -196,7 +196,7 @@ function makeActor(role, index) {
   if (role.key === 'baby') actorButton.setAttribute('aria-pressed', 'false');
   actorButton.dataset.role = role.key;
   const size = roleWidths[role.key] ?? adultWidth;
-  actorButton.style.setProperty('--actor-size', size + 'cqw');
+  actorButton.style.setProperty('--actor-size', 'calc(' + size + ' * var(--u, 1cqw))');
   const shadow = document.createElement('span');
   shadow.className = 'actor-shadow';
   shadow.setAttribute('aria-hidden', 'true');
@@ -585,7 +585,7 @@ function drawActor(actor) {
   const artSource = wardrobe?.src || imageSources.get(actor.key + ':' + frame).src;
   if (actor.art.getAttribute('src') !== artSource) actor.art.src = artSource;
   actor.lastFrame = frame;
-  el.style.setProperty('--lift', (-bounce).toFixed(2) + 'cqw');
+  el.style.setProperty('--lift', 'calc(' + (-bounce).toFixed(2) + ' * var(--u, 1cqw))');
   el.style.setProperty('--tilt', tilt.toFixed(2) + 'deg');
   const isCasting = actor.key === 'mage' && (frame === 'special-b' || frame === 'repair');
   const isStomping = actor.key === 'kaiju' && frame === 'special-b' && stride < 470;

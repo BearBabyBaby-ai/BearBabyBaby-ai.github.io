@@ -45,10 +45,11 @@ main { flex:1; display:flex; min-width:0; min-height:0; gap:12px; padding:0 clam
 .places { z-index:6; }
 /* 電腦端：系統名稱移到右邊，辦公室裡不放門牌 */
 .places { display:none; }
-#sys-list { flex:none; display:flex; flex-direction:column; gap:8px; width:186px; min-height:0; overflow:auto; padding:2px 2px 2px 0; }
-.list-sign { display:flex; align-items:center; gap:9px; min-height:42px; padding:6px 11px; white-space:nowrap; text-align:left; font-size:15px; font-weight:800; color:#263329; background:#f9efda; border:1.5px solid #d9b57b; border-radius:8px; box-shadow:0 2px 6px #2d1a0b40; }
-.list-sign:hover,.list-sign[aria-pressed=true] { background:#fff3d9; border-color:var(--sign-color); }
-.list-sign .map-sign-dot { width:10px; height:10px; }
+#sys-list { flex:none; display:flex; flex-direction:column; gap:8px; width:200px; min-height:0; overflow:auto; align-self:flex-start; }
+.list-sign { flex:1 1 0; min-height:44px; max-height:96px; display:flex; align-items:center; gap:10px; padding:6px 14px; white-space:nowrap; text-align:left; font-size:17px; font-weight:400; color:#fff; background:var(--sign-color); border:0; border-radius:10px; box-shadow:0 2px 6px #2d1a0b40; }
+.list-sign:hover { filter:brightness(1.12); }
+.list-sign[aria-pressed=true] { box-shadow:inset 0 0 0 3px #ffe9b8, 0 2px 8px #2d1a0b60; }
+.list-sign .map-sign-dot { width:10px; height:10px; background:#fff; }
 .map-sign { position:absolute; transform:translate(-50%,-50%); display:flex; align-items:center; gap:.52em; border:1.5px solid #d9b57b; border-radius:8px; min-height:32px; padding:3px .62em; white-space:nowrap; font-size:clamp(11px,1.64cqw,20px); font-weight:800; color:#263329; background:#f9efda; box-shadow:0 2px 6px #2d1a0b82; pointer-events:auto; }
 .map-sign:hover,.map-sign[aria-pressed=true] { background:#fff3d9; border-color:var(--sign-color); }
 .map-sign-dot { background:var(--sign-color); border-radius:4px; width:.64em; height:.64em; flex:none; }
@@ -62,8 +63,15 @@ main { flex:1; display:flex; min-width:0; min-height:0; gap:12px; padding:0 clam
 .actor[data-wardrobe=animated] img { inset:auto auto auto -16%; top:-28%; width:132%; height:132%; max-width:none; }
 .actor[data-wardrobe=still] img { inset:0; width:100%; height:100%; }
 .speech { max-width:145px; white-space:normal; }
-.feed-query { position:absolute; transform:translate(-50%,-89%); background:transparent; border:0; padding:0; width:9cqw; height:9cqw; z-index:950; pointer-events:auto; border-radius:30%; }
+.feed-query { position:absolute; transform:translate(-50%,-89%); background:transparent; border:0; padding:0; width:calc(9 * var(--u, 1cqw)); height:calc(9 * var(--u, 1cqw)); z-index:950; pointer-events:auto; border-radius:30%; }
+/* 電腦端：辦公室滿版，佔滿左邊所有空間（太窄時最多壓到 1.2 比 1） */
+@media (min-width:761px) {
+  .office-screen { max-width:none; flex:1; min-height:0; }
+  .office-scroll { flex:0 1 auto; min-height:0; overflow:hidden; container-type:inline-size; }
+  .scene { aspect-ratio:auto; width:100%; min-width:0; height:min(calc(100dvh - 136px), 83.33cqw); container-type:size; }
+}
 @media (max-width:760px) {
+  .scene { --u: 1cqw; }
   .places { display:block; }
   #sys-list { display:none; }
   main { flex-direction:column; gap:8px; }

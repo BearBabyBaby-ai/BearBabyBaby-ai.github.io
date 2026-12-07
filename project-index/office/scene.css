@@ -4,6 +4,8 @@
   isolation: isolate;
   container-type: inline-size;
   overflow: hidden;
+  /* 角色大小單位：照原本 3:2 比例算，辦公室拉寬時角色不會變大 */
+  --u: min(1cqw, 1.5cqh);
   background: #715a41;
 }
 .room, .floor-detail, .room-changes, .places, .characters, .annotations { position: absolute; inset: 0; }
