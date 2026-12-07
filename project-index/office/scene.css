@@ -34,7 +34,7 @@
 .actor-shadow {
   position: absolute;
   left: 20%;
-  top: 82%;
+  top: 84.3%;
   width: 60%;
   height: 15%;
   border-radius: 50%;
@@ -48,19 +48,16 @@
 }
 .actor img {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  bottom: 8.2%;
+  left: 50%;
+  width: auto;
+  max-width: none;
   height: 100%;
-  object-fit: contain;
-  transform-origin: center 90%;
-  transform: translateY(var(--lift, 0px)) rotate(var(--tilt, 0deg));
+  transform-origin: center var(--ground);
+  transform: translate(-50%, calc(100% - var(--ground) + var(--lift, 0px)))
+    scale(calc(var(--fit) * var(--facing, 1)), var(--fit)) rotate(var(--tilt, 0deg));
   filter: drop-shadow(0 0.15rem 0.13rem #211a0c70);
   pointer-events: none;
-}
-.actor[data-walking="true"] img {
-  inset: 0 auto 0 -28.9474%;
-  width: 157.8948%;
-  max-width: none;
 }
 .actor-name {
   position: absolute;
@@ -81,17 +78,15 @@
 }
 .feeding-art {
   position: absolute;
-  transform: translate(-50%, -91.8%);
+  inset: 0;
   pointer-events: none;
-  width: calc(var(--adult-size) * 480 / 304);
-  aspect-ratio: 480 / 304;
 }
 .feeding-art img {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  width: auto;
+  max-width: none;
+  height: calc(var(--adult-size) * var(--fit, 1));
+  transform: translate(-50%, calc(-1 * var(--ground)));
   filter: drop-shadow(0 .2rem .16rem #271a0c99);
 }
 .in-feeding-scene { visibility: hidden; }

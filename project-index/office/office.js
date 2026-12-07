@@ -11,7 +11,44 @@ const zones = {
 };
 
 const adultWidth = 13.8;
-const roleWidths = { kaiju: 15.2, baby: 8.8 };
+const roleWidths = { shadow: 16.7, mage: 17.25, kaiju: 15.2, lantern: 15.3, baby: 8.8 };
+// Each frame records its scale and the vertical position of its feet as a percentage.
+const framePlacement = {
+  shadow: {
+    'back-a': [1, 91.45], 'back-b': [0.992, 91.12], 'front-a': [0.89, 91.12],
+    'front-b': [0.876, 91.12], idle: [0.82, 91.78], inspect: [1.016, 91.45],
+    'left-a': [1.092, 91.45], 'left-b': [1.098, 91.45], report: [1.017, 91.45],
+    'right-a': [1.095, 91.12], 'right-b': [1.116, 91.12], 'special-a': [0.849, 91.45],
+    'special-b': [0.893, 91.45],
+  },
+  mage: {
+    'back-a': [1.048, 91.12], 'back-b': [1.057, 91.12], 'front-a': [0.955, 91.12],
+    'front-b': [0.961, 91.12], idle: [0.83, 91.78], 'left-a': [0.964, 91.45],
+    'left-b': [1, 91.45], 'page-turn': [1.003, 91.45], repair: [1.082, 91.45],
+    'right-a': [1, 91.12], 'right-b': [1.004, 91.12], 'special-a': [0.949, 91.45],
+    'special-b': [0.946, 91.45],
+  },
+  kaiju: {
+    idle: [0.9, 91.78], 'back-a': [0.938, 91.45], 'back-b': [0.938, 91.45],
+    'front-a': [0.841, 91.12], 'front-b': [0.841, 91.12], 'left-a': [1.034, 91.45],
+    'left-b': [1.034, 91.12], 'right-a': [1.034, 91.12], 'right-b': [1.034, 91.12],
+    'special-a': [1, 91.45], 'special-b': [1.154, 91.45],
+  },
+  lantern: {
+    'back-a': [1.198, 91.12], 'back-b': [1, 91.45], chew: [0.968, 91.45],
+    'front-a': [0.99, 91.12], 'front-b': [0.921, 91.12], idle: [0.9, 91.78],
+    'left-a': [1.119, 91.12], 'left-b': [1.148, 91.45], 'right-a': [1.095, 91.12],
+    'right-b': [1.117, 91.12], sniff: [1.017, 91.45], 'special-a': [0.933, 91.45],
+    'special-b': [0.857, 91.45],
+  },
+  baby: {
+    'back-a': [1.071, 91.12], 'back-b': [1.071, 91.12], 'front-a': [1, 91.45],
+    'front-b': [1, 91.12], idle: [0.901, 91.45], 'left-a': [1, 90.79],
+    'left-b': [1, 91.12], 'right-a': [1, 91.45], 'right-b': [1, 91.12],
+    'special-a': [0.884, 91.45], 'special-b': [0.834, 91.45], 'work-ready': [0.998, 91.45],
+    'work-tap': [0.994, 91.45], 'work-wave': [1.034, 91.45],
+  },
+};
 const gait = { bear: 174, shadow: 110, kaiju: 286, mage: 690, lantern: 230, baby: 147 };
 const movement = { bear: 'walk', shadow: 'sneak', kaiju: 'stomp', mage: 'hover', lantern: 'sniff-walk', baby: 'crawl' };
 const meal = { caretaker: [27, 68], infant: [32.3, 68], center: [31, 68] };
@@ -45,12 +82,14 @@ const roleFrames = {
   lantern: ['sniff', 'chew'],
   baby: ['work-ready', 'work-tap', 'work-wave']
 };
-for (const role of cast) {
+for (const role of cast.filter(({ key }) => key !== 'bear')) {
   for (const frame of [...actionFrames, ...(roleFrames[role.key] ?? [])]) {
     const url = 'office/assets/' + role.key + '-' + frame + '.webp';
+    const redrawn = role.key === 'baby' && /^(front|left|right)-/.test(frame);
     const img = new Image();
-    img.src = url;
-    imageSources.set(role.key + ':' + frame, img);
+    img.src = url + (redrawn ? '?v=2' : '');
+    const [fit, ground] = framePlacement[role.key][frame];
+    imageSources.set(role.key + ':' + frame, { src: img.src, fit, ground });
   }
 }
 
@@ -100,14 +139,21 @@ let incident = null;
 const feedingArt = document.createElement('div');
 feedingArt.className = 'feeding-art';
 feedingArt.hidden = true;
-feedingArt.style.left = meal.center[0] + '%';
-feedingArt.style.top = meal.center[1] + '%';
 feedingArt.style.setProperty('--adult-size', 'calc(' + adultWidth + ' * var(--u, 1cqw))');
 feedingArt.style.zIndex = String(Math.round(meal.center[1] * 10));
+const feedingBear = document.createElement('img');
+feedingBear.alt = '熊寶用奶瓶餵熊寶寶喝牛奶';
+feedingBear.style.left = meal.caretaker[0] + '%';
+feedingBear.style.top = meal.caretaker[1] + '%';
+feedingArt.append(feedingBear);
 const feedingImages = ['a', 'b'].map(frame => {
   const image = document.createElement('img');
-  image.src = 'office/assets/feeding-' + frame + '.webp';
-  image.alt = '熊寶用奶瓶餵熊寶寶喝牛奶';
+  image.src = 'office/assets/baby-feed-' + frame + '.webp?v=3';
+  image.alt = '';
+  image.style.left = meal.center[0] + '%';
+  image.style.top = meal.center[1] + '%';
+  image.style.setProperty('--ground', '91.12%');
+  image.hidden = frame !== 'a';
   feedingArt.append(image);
   return image;
 });
@@ -215,7 +261,7 @@ function makeActor(role, index) {
   const zone = role.route[0];
   const actor = {
     ...role, index, size, actorButton, art, effect, speech,
-    zone, point: [...zones[zone].point], deadline: role.delay, lastFrame: '',
+    zone, point: [...zones[zone].point], deadline: role.delay, facing: 1,
     currentAction: role.action, visitNumber: 0, actionStarted: 0,
     motion: null, reaction: null, bubbleUntil: 0, bubble: ''
   };
@@ -298,6 +344,8 @@ function updateIncident() {
 function startFeeding() {
   if (feeding.phase !== 'rest' || babyWork.phase !== 'closed') return;
   feeding.phase = 'walking';
+  const outfit = window.officeWardrobe.feedingSprite();
+  positionSprite(feedingBear, outfit);
   feedButton.disabled = true;
   for (const actor of feedingActors) actor.reaction = null;
   beginWalk(caretaker, 'dining', meal.caretaker, '帶牛奶去餐桌');
@@ -541,6 +589,13 @@ function companionFrame(role, age) {
   }
 }
 
+function positionSprite(image, { src, fit, ground, facing = 1 }) {
+  if (image.getAttribute('src') !== src) image.src = src;
+  image.style.setProperty('--fit', fit);
+  image.style.setProperty('--ground', ground + '%');
+  image.style.setProperty('--facing', facing);
+}
+
 function drawActor(actor) {
   const [x, y] = actor.point;
   const el = actor.actorButton;
@@ -564,6 +619,8 @@ function drawActor(actor) {
     const move = actor.motion;
     const direction = travelDirection(move.segments[move.segmentIndex]);
     el.dataset.direction = direction;
+    if (direction === 'left') actor.facing = -1;
+    if (direction === 'right') actor.facing = 1;
     const secondPose = actor.key === 'lantern' ? stride % 1000 >= 700
       : movementPace(actor.key, stride) > 0 && Math.floor(stride / rate) % 2 === 1;
     frame = direction + (secondPose ? '-b' : '-a');
@@ -574,17 +631,14 @@ function drawActor(actor) {
       const stamp = Math.max(0, step);
       bounce = .46 * stamp;
       tilt = 2.2 * step;
-    } else if (actor.key === 'bear') {
-      bounce = .20 * Math.abs(step);
     }
   } else {
     frame = stationaryFrame(actor, stride);
   }
-  const wardrobe = actor.key === 'bear' ? window.officeWardrobe?.sprite(frame) : null;
-  el.dataset.wardrobe = wardrobe?.style || '';
-  const artSource = wardrobe?.src || imageSources.get(actor.key + ':' + frame).src;
-  if (actor.art.getAttribute('src') !== artSource) actor.art.src = artSource;
-  actor.lastFrame = frame;
+  const sprite = actor.key === 'bear'
+    ? window.officeWardrobe.sprite(frame, actor.facing)
+    : imageSources.get(actor.key + ':' + frame);
+  positionSprite(actor.art, sprite);
   el.style.setProperty('--lift', 'calc(' + (-bounce).toFixed(2) + ' * var(--u, 1cqw))');
   el.style.setProperty('--tilt', tilt.toFixed(2) + 'deg');
   const isCasting = actor.key === 'mage' && (frame === 'special-b' || frame === 'repair');
