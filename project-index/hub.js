@@ -1,4 +1,4 @@
-import { CATS, load, esc } from './systems.js?v=2';
+import { CATS, load, esc } from './systems.js?v=3';
 
 const get = id => document.getElementById(id);
 const places = get('places');
@@ -11,6 +11,10 @@ const queryPanel = get('query-panel');
 const desk = get('desk');
 const pause = get('pause');
 const eventStatus = get('event-status');
+const sysList = get('sys-list');
+/* 電腦端系統名稱在右邊，手機端照舊用門牌 */
+const phone = matchMedia('(max-width:760px)');
+const hint = () => phone.matches ? '點門牌開啟系統，點熊寶寶查詢。' : '點右邊系統名稱開啟系統，點熊寶寶查詢。';
 
 const pins = {
   '熊熊綜合系統': [[13.3, 28.5], [13.3, 34.8], '#3f6b9a'],
@@ -84,6 +88,21 @@ function showPins() {
     markers.push(pinDot, button);
   }
   places.replaceChildren(...markers);
+  sysList.replaceChildren(...systems.map(system => {
+    const color = (pins[system.n] ?? [, , '#5d7765'])[2];
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'list-sign';
+    button.dataset.system = system.n;
+    button.setAttribute('aria-pressed', String(system.n === activeSystem));
+    button.style.setProperty('--sign-color', color);
+    const dot = document.createElement('span');
+    dot.className = 'map-sign-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    button.append(dot, system.n === '2027澎湖元宵' ? '2027 澎湖元宵' : system.n);
+    button.addEventListener('click', () => selectSystem(system.n));
+    return button;
+  }));
 }
 
 function setSystemFrame(system) {
@@ -97,7 +116,7 @@ function setSystemFrame(system) {
     systemFrame.dataset.url = system.u;
   }
   if (web) systemFrame.title = system.n;
-  for (const button of places.querySelectorAll('.map-sign')) {
+  for (const button of [...places.querySelectorAll('.map-sign'), ...sysList.querySelectorAll('.list-sign')]) {
     button.setAttribute('aria-pressed', String(button.dataset.system === activeSystem));
   }
   fitSystem();
@@ -238,6 +257,7 @@ window.addEventListener('message', event => {
     setTimeout(() => { if (queryOpen && lastRequest === request && queryPhase === 'result') setQueryPhase('ready'); }, 1400);
   }
 });
+phone.addEventListener('change', () => { if (systems.length && /^點/.test(eventStatus.textContent)) eventStatus.textContent = hint(); });
 new ResizeObserver(() => { fitSystem(); placeQuery(); }).observe(get('wrap'));
 
 function setSystems(records) {
@@ -253,14 +273,14 @@ try {
     return response.json();
   });
   setSystems(saved.systems);
-  eventStatus.textContent = '點門牌開啟系統，點熊寶寶查詢。';
+  eventStatus.textContent = hint();
 } catch {
   eventStatus.textContent = '正在讀取系統入口。';
 }
 try {
   const current = await load();
   setSystems(current);
-  if (eventStatus.textContent === '正在讀取系統入口。') eventStatus.textContent = '點門牌開啟系統，點熊寶寶查詢。';
+  if (eventStatus.textContent === '正在讀取系統入口。') eventStatus.textContent = hint();
 } catch {
   if (!systems.length) eventStatus.textContent = '無法讀取系統入口，請重新整理。';
 }

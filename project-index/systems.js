@@ -14,8 +14,8 @@ const $=id=>document.getElementById(id);
 /* 不列入的程式庫 */
 const SKIP=['bear-game','adsb-list','bearbabybaby-ai.github.io','repository-name'];
 /* 已知系統的中文名稱；新程式庫會自動用它網頁的標題 */
-const KNOWN=['bearbear','bearbao','bearbao-mini','Lantern-Festival','penghu-bear-journey','penghu-food'];
-const NAME={'bearbear':'熊熊綜合系統','bearbao':'熊寶系統','bearbao-mini':'熊寶小資訊','lantern-festival':'2027澎湖元宵','penghu-bear-journey':'熊熊澎湖之旅','penghu-food':'澎湖資訊推薦'};
+const KNOWN=['bearbear','bearbao','bearbao-mini','Lantern-Festival','penghu-bear-journey','penghu-food','penghu-film'];
+const NAME={'bearbear':'熊熊綜合系統','bearbao':'熊寶系統','bearbao-mini':'熊寶小資訊','lantern-festival':'2027澎湖元宵','penghu-bear-journey':'熊熊澎湖之旅','penghu-food':'澎湖資訊推薦','penghu-film':'澎湖電影場景之旅'};
 /* 主網域程式庫裡的系統：資料夾、名稱 */
 const INNER=[['penghu-quote','澎湖報價系統']];
 const BAD=/(^|\/)(lib|libs|node_modules|tests?|assets|icons|scripts|tools|sources|docs|google-sites|build|apk|\.github|native\/www|www\/lib|leaflet|markercluster)\//i;
