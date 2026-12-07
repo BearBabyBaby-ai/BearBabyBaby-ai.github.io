@@ -112,15 +112,10 @@ feedingArt.style.left = meal.center[0] + '%';
 feedingArt.style.top = meal.center[1] + '%';
 feedingArt.style.setProperty('--adult-size', 'calc(' + adultWidth + ' * var(--u, 1cqw))');
 feedingArt.style.zIndex = String(Math.round(meal.center[1] * 10));
-/* 餵奶：熊寶用熊寶桌寵當季的樣子，熊寶寶喝奶 */
-const feedingBear = document.createElement('img');
-feedingBear.className = 'feeding-bear';
-feedingBear.alt = '熊寶用奶瓶餵熊寶寶喝牛奶';
-feedingArt.append(feedingBear);
 const feedingImages = ['a', 'b'].map(frame => {
   const image = document.createElement('img');
-  image.src = 'office/assets/baby-feed-' + frame + '.webp';
-  image.alt = '';
+  image.src = 'office/assets/feeding-' + frame + '.webp';
+  image.alt = '熊寶用奶瓶餵熊寶寶喝牛奶';
   feedingArt.append(image);
   return image;
 });
@@ -341,7 +336,6 @@ function updateFeeding() {
   if (feeding.phase === 'walking' && feedingActors.every(actor => !actor.motion)) {
     feeding.phase = 'feeding';
     feeding.started = elapsedTime;
-    feedingBear.src = window.officeWardrobe?.feedingSrc() || 'office/assets/feed-bear-winter.webp';
     feedingArt.hidden = false;
     feedQuery.hidden = false;
     for (const actor of feedingActors) actor.actorButton.classList.add('in-feeding-scene');
@@ -596,7 +590,7 @@ function drawActor(actor) {
     el.dataset.direction = direction;
     const secondPose = actor.key === 'lantern' ? stride % 1000 >= 700
       : movementPace(actor.key, stride) > 0 && Math.floor(stride / rate) % 2 === 1;
-    frame = (actor.key === 'baby' && (direction === 'left' || direction === 'right') ? 'front' : direction) + (secondPose ? '-b' : '-a');
+    frame = direction + (secondPose ? '-b' : '-a');
     const step = Math.sin(stride / rate * Math.PI / 2);
     if (actor.key === 'mage') {
       bounce = .64 + .08 * step;
