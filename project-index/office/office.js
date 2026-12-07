@@ -139,21 +139,14 @@ let incident = null;
 const feedingArt = document.createElement('div');
 feedingArt.className = 'feeding-art';
 feedingArt.hidden = true;
+feedingArt.style.left = meal.center[0] + '%';
+feedingArt.style.top = meal.center[1] + '%';
 feedingArt.style.setProperty('--adult-size', 'calc(' + adultWidth + ' * var(--u, 1cqw))');
 feedingArt.style.zIndex = String(Math.round(meal.center[1] * 10));
-const feedingBear = document.createElement('img');
-feedingBear.alt = '熊寶用奶瓶餵熊寶寶喝牛奶';
-feedingBear.style.left = meal.caretaker[0] + '%';
-feedingBear.style.top = meal.caretaker[1] + '%';
-feedingArt.append(feedingBear);
 const feedingImages = ['a', 'b'].map(frame => {
   const image = document.createElement('img');
-  image.src = 'office/assets/baby-feed-' + frame + '.webp?v=3';
-  image.alt = '';
-  image.style.left = meal.center[0] + '%';
-  image.style.top = meal.center[1] + '%';
-  image.style.setProperty('--ground', '91.12%');
-  image.hidden = frame !== 'a';
+  image.src = 'office/assets/feeding-' + frame + '.webp';
+  image.alt = '熊寶用奶瓶餵熊寶寶喝牛奶';
   feedingArt.append(image);
   return image;
 });
@@ -344,8 +337,6 @@ function updateIncident() {
 function startFeeding() {
   if (feeding.phase !== 'rest' || babyWork.phase !== 'closed') return;
   feeding.phase = 'walking';
-  const outfit = window.officeWardrobe.feedingSprite();
-  positionSprite(feedingBear, outfit);
   feedButton.disabled = true;
   for (const actor of feedingActors) actor.reaction = null;
   beginWalk(caretaker, 'dining', meal.caretaker, '帶牛奶去餐桌');
