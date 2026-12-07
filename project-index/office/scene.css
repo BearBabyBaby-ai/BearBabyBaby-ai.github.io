@@ -53,7 +53,7 @@
   height: 100%;
   object-fit: contain;
   transform-origin: center 90%;
-  transform: translateY(var(--drop, 0%)) translateY(var(--lift, 0px)) rotate(var(--tilt, 0deg)) scale(var(--fit, 1));
+  transform: translateY(var(--lift, 0px)) rotate(var(--tilt, 0deg));
   filter: drop-shadow(0 0.15rem 0.13rem #211a0c70);
   pointer-events: none;
 }
@@ -93,13 +93,6 @@
   height: 100%;
   object-fit: contain;
   filter: drop-shadow(0 .2rem .16rem #271a0c99);
-}
-.feeding-art img.feeding-bear {
-  inset: auto;
-  left: -7.29%;
-  top: -7.4%;
-  width: 76%;
-  height: 120%;
 }
 .in-feeding-scene { visibility: hidden; }
 .room-prop {
