@@ -309,9 +309,17 @@ function startFeeding() {
   feeding.phase = 'walking';
   feedButton.disabled = true;
   for (const actor of feedingActors) actor.reaction = null;
-  beginWalk(caretaker, 'dining', meal.caretaker, '帶牛奶去餐桌');
-  beginWalk(infant, 'dining', meal.infant, '爬到餐桌旁等牛奶');
-  reportEvent('熊寶和熊寶寶正前往餐桌。');
+  /* 熊寶寶不爬行：熊寶把牛奶帶到熊寶寶身邊餵 */
+  meal.infant = [...infant.point];
+  meal.caretaker = [infant.point[0] - 5.3, infant.point[1]];
+  meal.center = [infant.point[0] - 1.3, infant.point[1]];
+  feedingArt.style.left = meal.center[0] + '%';
+  feedingArt.style.top = meal.center[1] + '%';
+  feedingArt.style.zIndex = String(Math.round(meal.center[1] * 10));
+  feedQuery.style.left = meal.infant[0] + '%';
+  feedQuery.style.top = meal.infant[1] + '%';
+  beginWalk(caretaker, infant.zone, meal.caretaker, '帶牛奶去給熊寶寶');
+  reportEvent('熊寶帶著牛奶去找熊寶寶。');
 }
 
 function finishFeeding() {
@@ -341,7 +349,7 @@ function updateFeeding() {
     for (const actor of feedingActors) actor.actorButton.classList.add('in-feeding-scene');
     caretaker.currentAction = '用奶瓶餵牛奶';
     infant.currentAction = '乖乖喝牛奶';
-    reportEvent('餐桌旁，熊寶正在餵熊寶寶喝牛奶。');
+    reportEvent('熊寶正在餵熊寶寶喝牛奶。');
   }
   if (feeding.phase !== 'feeding') return;
   const time = elapsedTime - feeding.started;
@@ -416,6 +424,12 @@ function finishWalk(actor) {
   actor.currentAction = actor.action;
 
   if (prop) runPropAction(actor, prop, task);
+  if (task === 'play' && !infant.motion && babyWork.phase === 'closed' && feeding.phase === 'rest') {
+    actor.reaction = { message: '停下來陪熊寶寶玩', started: elapsedTime, until: elapsedTime + 3400 };
+    setBubble(actor, '好，一起玩。', 2200);
+    infant.actionStarted = elapsedTime;
+    infant.currentAction = '撒嬌討陪玩';
+  }
   if (partner && partner !== incident?.actor && !(partner === caretaker && feeding.phase !== 'rest')) {
     if (distance(actor.point, partner.point) < 12 && !partner.motion) {
       partner.reaction = { message: '停下來陪熊寶寶玩', started: elapsedTime, until: elapsedTime + 3400 };
@@ -453,9 +467,16 @@ function visitNext(actor) {
   }
   actor.visitNumber += 1;
   if (actor.key === 'baby') {
+    /* 熊寶寶不爬行：坐在原地撒嬌，請大家過來陪玩 */
     const others = actors.filter(member => member !== actor && member !== incident?.actor && member.key !== 'kaiju');
     const partner = others[(actor.visitNumber + 2) % others.length];
-    followPlaymate(actor, partner);
+    actor.deadline = elapsedTime + actor.wait;
+    if (!canTakeTask(partner)) return;
+    actor.actionStarted = elapsedTime;
+    actor.currentAction = '撒嬌討陪玩';
+    setBubble(actor, '陪我玩嘛！', 3000);
+    const goal = [actor.point[0] + (actor.point[0] > 72 ? -8.5 : 8.5), actor.point[1]];
+    beginWalk(partner, actor.zone, freeSpot(actor.zone, partner, goal), '過去陪熊寶寶玩', { task: 'play' });
     return;
   }
   const zone = actor.route.find(key => key !== actor.zone) ?? actor.route[0];
