@@ -16,6 +16,13 @@ const gait = { bear: 174, shadow: 110, kaiju: 286, mage: 690, lantern: 230, baby
 const movement = { bear: 'walk', shadow: 'sneak', kaiju: 'stomp', mage: 'hover', lantern: 'sniff-walk', baby: 'crawl' };
 const meal = { caretaker: [27, 68], infant: [32.3, 68], center: [31, 68] };
 
+/* 各動作圖的角色比例不同：依頭部大小換算，讓同一角色每個動作、發呆都一樣大 */
+const frameFit = {"bear": {"back-a": 1.07, "back-b": 1.071, "front-a": 1.018, "front-b": 1.013, "idle": 0.949, "left-a": 0.996, "left-b": 0.999, "right-a": 1.002, "right-b": 1.0, "special-a": 0.976, "special-b": 0.989}, "shadow": {"back-a": 1.0, "back-b": 0.992, "front-a": 0.89, "front-b": 0.876, "idle": 0.82, "inspect": 1.016, "left-a": 1.092, "left-b": 1.098, "report": 1.017, "right-a": 1.095, "right-b": 1.116, "special-a": 0.849, "special-b": 0.893}, "mage": {"back-a": 1.048, "back-b": 1.057, "front-a": 0.955, "front-b": 0.961, "idle": 0.782, "left-a": 0.964, "left-b": 1.0, "page-turn": 1.003, "repair": 1.082, "right-a": 1.0, "right-b": 1.004, "special-a": 0.949, "special-b": 0.946}, "kaiju": {"idle": 0.9, "back-a": 0.938, "back-b": 0.938, "front-a": 0.841, "front-b": 0.841, "left-a": 1.034, "left-b": 1.034, "right-a": 1.034, "right-b": 1.034, "special-a": 1.0, "special-b": 1.154}, "lantern": {"back-a": 1.198, "back-b": 1.0, "chew": 0.968, "front-a": 0.912, "front-b": 0.921, "idle": 0.9, "left-a": 1.119, "left-b": 1.148, "right-a": 1.095, "right-b": 1.117, "sniff": 1.017, "special-a": 0.933, "special-b": 0.857}, "baby": {"back-a": 1.071, "back-b": 1.071, "front-a": 0.966, "front-b": 0.971, "idle": 0.901, "left-a": 1.002, "left-b": 1.015, "right-a": 1.007, "right-b": 1.012, "special-a": 0.884, "special-b": 0.834, "work-ready": 0.998, "work-tap": 0.994, "work-wave": 1.034}};
+function fitOf(key, frame) {
+  const table = frameFit[key] || {};
+  return table[frame] ?? table[frame.replace(/-[ab]$/, '')] ?? 1;
+}
+
 const cast = [
   { key: 'bear', name: '熊寶', role: '總管', route: ['control', 'archive'], action: '核對各區進度', travel: '巡視辦公室', delay: 4900, wait: 7800, speed: 15 },
   { key: 'shadow', name: '熊影', role: '特勤人員', route: ['archive', 'hall'], action: '留意周遭動靜', travel: '低身潛行巡查', delay: 1700, wait: 4200, speed: 24 },
@@ -130,6 +137,7 @@ function runPropAction(actor, prop, action) {
     actor.actionStarted = elapsedTime;
     actor.currentAction = '撞壞了' + prop.name;
     incident = { prop, phase: 'damage', readyAt: elapsedTime + 720, actor: scout };
+    actor.deadline = elapsedTime + 1700;
     setBubble(actor, '砰！', 1000);
     reportEvent('熊吉拉撞壞了' + prop.name + '。');
   } else if (action === 'inspect') {
@@ -269,7 +277,7 @@ function updateIncident() {
   if (phase === 'impact') {
     runPropAction(actor, prop, 'break');
   } else if (phase === 'damage' && canTakeTask(scout)) {
-    const spot = freeSpot(prop.zone, scout, prop.repairPoint);
+    const spot = nearSpot(prop.zone, scout, prop.repairPoint);
     beginWalk(scout, prop.zone, spot, '潛行前往' + prop.name, { prop, task: 'inspect' });
   } else if (phase === 'inspection') {
     scout.actionStarted = elapsedTime;
@@ -357,6 +365,16 @@ function freeSpot(zone, actor, origin = zones[zone].point) {
     ?? origin;
 }
 
+/* 查看、修復損壞家具時，一定站在家具旁邊，不被其他角色擠到別處 */
+function nearSpot(zone, actor, origin) {
+  const [x, y] = origin;
+  const offsets = [[0, 0], [-5, 2], [5, 2], [-3, 5], [3, 5], [-8, 3], [8, 3]];
+  const others = actors.filter(member => member !== actor);
+  return offsets.map(([dx, dy]) => [x + dx, y + dy])
+    .find(spot => others.every(other => distance(spot, other.motion?.end ?? other.point) >= (actor.size + other.size) * 0.2))
+    ?? origin;
+}
+
 function distance(pointA, pointB) {
   return Math.hypot(pointA[0] - pointB[0], (pointA[1] - pointB[1]) * 0.68);
 }
@@ -393,7 +411,7 @@ function finishWalk(actor) {
   actor.point = end;
   actor.motion = null;
   actor.actionStarted = elapsedTime;
-  actor.deadline = elapsedTime + actor.wait + (actor.visitNumber % 3) * 360;
+  actor.deadline = elapsedTime + (actor.key === 'kaiju' && incident ? 1300 : actor.wait + (actor.visitNumber % 3) * 360);
   actor.currentAction = actor.action;
 
   if (prop) runPropAction(actor, prop, task);
@@ -415,7 +433,12 @@ function finishWalk(actor) {
 function visitNext(actor) {
   if (actor.key === 'kaiju') {
     if (incident) {
-      actor.deadline = elapsedTime + 900;
+      /* 撞壞後不在原地發呆：躲到走道、遊戲角一帶晃來晃去，等修好再找下一個 */
+        const hideouts = ['hall', 'play', 'dining'];
+      const zone = hideouts[Math.floor(elapsedTime / 997) % hideouts.length];
+      const base = zones[zone].point;
+      const target = [base[0] + (Math.random() * 16 - 8), base[1] + (Math.random() * 8 - 4)];
+      beginWalk(actor, zone, freeSpot(zone, actor, target), '躲到一旁看熱鬧');
       return;
     }
     actor.visitNumber += 1;
@@ -449,7 +472,7 @@ function followPlaymate(actor, partner, tries = 0) {
 function approachProp(actor, prop, task) {
   const status = task === 'break' ? '衝向' + prop.name : '前往修復' + prop.name;
   const origin = task === 'break' ? prop.breakPoint : prop.repairPoint;
-  beginWalk(actor, prop.zone, freeSpot(prop.zone, actor, origin), status, { prop, task: task === 'break' ? 'windup' : task });
+  beginWalk(actor, prop.zone, nearSpot(prop.zone, actor, origin), status, { prop, task: task === 'break' ? 'windup' : task });
 }
 
 function travelDirection(segment) {
@@ -585,6 +608,7 @@ function drawActor(actor) {
   const artSource = wardrobe?.src || imageSources.get(actor.key + ':' + frame).src;
   if (actor.art.getAttribute('src') !== artSource) actor.art.src = artSource;
   actor.lastFrame = frame;
+  el.style.setProperty('--fit', String(wardrobe?.src ? 1 : fitOf(actor.key, frame)));
   el.style.setProperty('--lift', 'calc(' + (-bounce).toFixed(2) + ' * var(--u, 1cqw))');
   el.style.setProperty('--tilt', tilt.toFixed(2) + 'deg');
   const isCasting = actor.key === 'mage' && (frame === 'special-b' || frame === 'repair');
