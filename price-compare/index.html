@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>熊寶比價</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f9fc;--ink:#33414f;--sub:#6b7a88;--line:#e3e8ef;--sans:"Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;--serif:"Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:400}
+.top{background:linear-gradient(120deg,#fff4e0,#e6f6ee 55%,#eef3ff);padding:22px 28px 16px;border-bottom:1px solid var(--line)}
+.ttl{font-family:var(--serif);font-size:30px;font-weight:500;color:#5d4037;letter-spacing:2px}
+.ttl small{font-family:var(--sans);font-size:14px;color:var(--sub);margin-left:12px;letter-spacing:0}
+.sb{display:flex;gap:10px;margin-top:14px}.sb input{flex:1;min-width:0;font-size:18px;padding:12px 16px;border:2px solid #f0c27a;border-radius:14px;background:#fff;color:var(--ink);font-family:inherit;outline:none}
+.sb button{font-size:17px;padding:0 26px;border:0;border-radius:14px;background:#ef8a2b;color:#fff;font-family:inherit;cursor:pointer;white-space:nowrap}
+.sb button:disabled{background:#f3b97f}
+.pfbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pf{flex:none;display:inline-flex;align-items:center;border-radius:999px;overflow:hidden;font-size:13px;white-space:nowrap}
+.pf b{font-weight:400;color:#fff;padding:5px 11px}.pf i{font-style:normal;padding:5px 11px}
+.wrap{display:flex;gap:20px;padding:20px 28px}
+.side{width:268px;flex:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;align-self:flex-start}
+.side h3{margin:0 0 6px;font-size:13px;font-weight:400;color:var(--sub);letter-spacing:1px}
+.grp{margin-bottom:16px}.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:5px 11px;border-radius:999px;border:1.5px solid var(--line);background:#fff;cursor:pointer;white-space:nowrap;color:var(--ink);user-select:none}
+.chip.on{color:#fff}
+.rng{display:flex;gap:6px;align-items:center}.rng input{width:80px;padding:6px 8px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit}
+select{width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink)}
+.main{flex:1;min-width:0}
+.sum{display:flex;gap:12px;margin-bottom:12px}
+.card0{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.card0 .k{font-size:12px;color:var(--sub)}.card0 .v{font-size:24px;font-family:var(--serif);color:#2e7d32}
+.card0.hi .v{color:#c62828}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}
+th{font-size:12px;font-weight:400;color:var(--sub);text-align:left;padding:0 10px;white-space:nowrap}
+td{padding:9px 10px;font-size:14px;vertical-align:middle}
+tr.r td:first-child{border-radius:12px 0 0 12px}tr.r td:last-child{border-radius:0 12px 12px 0}
+.rk{font-size:13px;color:var(--sub);text-align:center;width:42px}
+.rk.top1{font-size:15px;color:#fff;background:#c62828!important}
+.pfc{color:#fff;white-space:nowrap;font-size:14px;width:66px;text-align:center}
+.nm{font-family:var(--serif);font-size:15px;line-height:1.45;word-break:break-word}
+.sl{font-size:12px;color:var(--sub);margin-top:2px}
+.md{display:inline-block;font-size:12px;padding:2px 8px;border-radius:6px;color:#fff;white-space:nowrap;letter-spacing:.5px}
+.pk{font-size:12px;padding:2px 8px;border-radius:6px;border:1px solid;white-space:nowrap;display:inline-block}
+.tp{font-size:14px;color:var(--sub);white-space:nowrap;text-align:right}
+.up{font-family:var(--serif);font-size:22px;color:#c62828;white-space:nowrap;text-align:right}
+.up small{font-family:var(--sans);font-size:11px;color:var(--sub)}
+.rt{font-size:13px;white-space:nowrap}.rt .st{color:#ef8a2b}
+.go a{display:inline-block;font-size:13px;padding:6px 12px;border-radius:10px;color:#fff;text-decoration:none;white-space:nowrap}
+.cards{display:none}
+.msg{background:#fff;border:1px dashed #f0c27a;border-radius:14px;padding:22px;text-align:center;color:var(--sub);font-size:15px;line-height:1.8}
+.pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:12px 0 4px}
+.pgb{min-width:38px;text-align:center;padding:7px 10px;border-radius:10px;background:#fff;border:1.5px solid #f0c27a;color:#b26a00;cursor:pointer;font-size:14px}
+.pgb.on{background:#ef8a2b;border-color:#ef8a2b;color:#fff}.pgi{font-size:13px;color:var(--sub);margin-left:6px}
+@media(max-width:760px){
+.top{padding:16px 14px 12px}.ttl{font-size:24px}.ttl small{display:block;margin:2px 0 0}
+.sb input{font-size:16px;padding:10px 12px}.sb button{padding:0 16px;font-size:16px}
+.pfbar{flex-wrap:nowrap;overflow-x:auto}
+.wrap{display:block;padding:12px}.side{width:auto;margin-bottom:12px;padding:12px}
+.side .grp{margin-bottom:10px}.chips{flex-wrap:nowrap;overflow-x:auto}
+.sum .card0 .v{font-size:19px}table{display:none}.cards{display:block}
+.c{display:flex;background:#fff;border-radius:14px;margin-bottom:8px;overflow:hidden;border:1px solid var(--line)}
+.c .l{width:58px;flex:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;gap:4px}
+.c .l .n{font-size:18px;font-family:var(--serif)}
+.c .b{flex:1;padding:9px 11px;min-width:0}
+.c .row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px;gap:6px}
+.c .nm{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="ttl">熊寶比價<small>輸入商品名稱，各平台由最便宜排到最貴</small></div>
+  <form class="sb" id="fm"><input id="q" placeholder="例：CHU LUN 巨倫 考試專用 中性筆 0.5mm" autocomplete="off"><button id="btn">比價</button></form>
+  <div class="pfbar" id="pfbar"></div>
+</div>
+<div class="wrap">
+  <div class="side" id="side"></div>
+  <div class="main">
+    <div class="sum" id="sum"></div>
+    <div id="msg"></div>
+    <table id="tbl"><thead><tr><th>名次</th><th>平台</th><th>商品</th><th>型號</th><th>包裝</th><th style="text-align:right">總價</th><th style="text-align:right">單價</th><th>評分</th><th>已售</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+    <div class="cards" id="cards"></div>
+    <div class="pager" id="pager"></div>
+  </div>
+</div>
+<script>
+/* 雲端比價程式（比價查詢.gs）部署後的網址 */
+const GAS_URL = '';
+
+const PF = {'蝦皮':['#e64a19','#fdebe4'],'露天':['#6a1b9a','#f3e8f8'],'PChome':['#c62828','#fbe9e9'],'momo':['#00838f','#e0f4f5'],'Yahoo':['#2e7d32','#e8f5e9'],'博客來':['#795548','#f1ebe8'],'酷澎':['#b08900','#f8f1d8']};
+const MODEL_COLORS = ['#1e6b5c','#c26a00','#3949ab','#a33224','#455a64','#7b1fa2','#00838f','#827717','#6d4c41','#2e7d32','#9e7c00','#4527a0'];
+const PK = {'單件':'#2e7d32','多入':'#b26a00','組合':'#6a1b9a'};
+const ACCESSORY = ['替芯','筆芯','補充包','補充瓶','補充液','替換','配件','保護套','保護殼','收納','筆袋','空瓶'];
+const CN = {'一':1,'兩':2,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10};
+const UNITS = '支|枝|入|個|件|顆|瓶|罐|片|條|卷|捲|包|本|張|雙|組';
+
+let ALL = [], STATUS = {}, MC = {}, f = null, pg = 1, unitWord = '件', loading = false;
+const PS = 10;
+const $ = id => document.getElementById(id);
+const fm = n => n == null ? '—' : Number(n).toLocaleString();
+const norm = s => String(s || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+
+/* ---------- 判斷：相關、配件、規格、數量、型號 ---------- */
+function tokens(q) {
+  return String(q).normalize('NFKC').split(/\s+/).filter(Boolean).map(t => {
+    const spec = /^\d+(\.\d+)?(mm|ml|cm|g|kg|l|吋|寸)$/i.test(t);
+    const latin = /^[a-z0-9.\-]+$/i.test(t);
+    return { t: norm(t), spec, latin, w: latin ? 1 : Math.max(2, t.length) };
+  });
+}
+function tokScore(tok, n) {
+  if (n.includes(tok.t)) return 1;
+  if (tok.latin || tok.t.length < 3) return 0;
+  let hit = 0, all = 0;
+  for (let i = 0; i < tok.t.length - 1; i++) { all++; if (n.includes(tok.t.slice(i, i + 2))) hit++; }
+  return all ? hit / all : 0;
+}
+function relevant(item, toks, qn) {
+  const n = norm(item.name);
+  for (const tk of toks.filter(x => x.spec)) {
+    const unit = tk.t.replace(/[\d.]/g, ''), val = parseFloat(tk.t);
+    const re = new RegExp('(\\d+(?:\\.\\d+)?)\\s*' + unit, 'g'); let m, other = false, same = false;
+    while ((m = re.exec(n))) { if (parseFloat(m[1]) === val) same = true; else other = true; }
+    if (unit === 'mm' && !same) { const bare = n.match(/(^|[^\d.\-])(\d\.\d{1,2})(?![\d.]|ml|cm|g|kg|l|吋|寸|元|折)/g) || [];
+      bare.forEach(b => { const v = parseFloat(b.replace(/^[^\d]/, '')); if (v === val) same = true; else if (v < 3) other = true; }); }
+    if (other && !same) return false;
+  }
+  if (ACCESSORY.some(a => n.includes(a) && !qn.includes(a)) && !/\d\s*[支枝個]\s*\+/.test(n)) return false;
+  const main = toks.filter(x => !x.spec);
+  if (!main.length) return true;
+  const tw = main.reduce((a, x) => a + x.w, 0);
+  const sc = main.reduce((a, x) => a + x.w * tokScore(x, n), 0) / tw;
+  return sc >= 0.6;
+}
+function qtyOf(name) {
+  const s = String(name).normalize('NFKC');
+  const re = new RegExp('(?:^|[^\\d.\\-])(\\d{1,4}|[一兩二三四五六七八九十])\\s*(' + UNITS + ')(?!芯)', 'g');
+  let m, best = null;
+  while ((m = re.exec(s))) {
+    const v = CN[m[1]] || parseInt(m[1], 10);
+    if (m[2] === '組' || m[2] === '盒') continue;
+    if (!best || v > best.q) best = { q: v, u: m[2] === '入' ? null : m[2] };
+  }
+  const x = s.match(/[x×*]\s*(\d{1,3})(?![\d.])/i);
+  if (x && (!best || +x[1] > best.q)) best = { q: +x[1], u: best && best.u };
+  return best || { q: 1, u: null };
+}
+function modelOf(name) {
+  const m = String(name).normalize('NFKC').toUpperCase().match(/(?:^|[^A-Z0-9])([A-Z]{1,4})\s?-?\s?(\d{3,5}[A-Z]?)(?![\d.])/);
+  return m ? m[1] + '-' + m[2] : '其他';
+}
+function prepare(items, q) {
+  const toks = tokens(q), qn = norm(q), seen = {}, units = {};
+  const out = [];
+  items.forEach(it => {
+    if (!it || !it.name || !(it.price > 0) || seen[it.url]) return;
+    seen[it.url] = 1;
+    if (!relevant(it, toks, qn)) return;
+    const qt = qtyOf(it.name), n = norm(it.name);
+    const combo = /\d\s*[支枝個]\s*\+/.test(n);
+    const q1 = combo ? 1 : qt.q;
+    if (qt.u) units[qt.u] = (units[qt.u] || 0) + 1;
+    out.push(Object.assign({}, it, { qty: q1, unitName: qt.u, model: modelOf(it.name), pack: combo ? '組合' : q1 > 1 ? '多入' : '單件', unit: Math.round(it.price / q1 * 10) / 10 }));
+  });
+  unitWord = Object.keys(units).sort((a, b) => units[b] - units[a])[0] || '件';
+  const counts = {};
+  out.forEach(x => counts[x.model] = (counts[x.model] || 0) + 1);
+  MC = {};
+  Object.keys(counts).filter(k => k !== '其他').sort((a, b) => counts[b] - counts[a]).forEach((k, i) => MC[k] = MODEL_COLORS[i % MODEL_COLORS.length]);
+  if (counts['其他']) MC['其他'] = '#78909c';
+  return out;
+}
+
+/* ---------- 畫面 ---------- */
+function resetFilter() { f = { pf: new Set(Object.keys(PF)), md: new Set(Object.keys(MC)), pk: new Set(Object.keys(PK)), min: '', max: '', sold: false, rated: false, sort: 'unit' }; pg = 1; }
+function chips(key, map, colorOf) {
+  return Object.keys(map).map(k => { const on = f[key].has(k), c = colorOf(k);
+    return `<span class="chip ${on ? 'on' : ''}" style="${on ? `background:${c};border-color:${c}` : `border-color:${c};color:${c}`}" data-k="${key}" data-v="${k}">${k}</span>`; }).join('');
+}
+function toggleChip(on, c, label, act) { return `<span class="chip ${on ? 'on' : ''}" style="${on ? `background:${c};border-color:${c}` : `border-color:${c};color:${c}`}" data-act="${act}">${label}</span>`; }
+function side() {
+  const pkLabel = { '單件': '單' + unitWord, '多入': '多入裝', '組合': '組合' };
+  $('side').innerHTML = `
+  <div class="grp"><h3>平台</h3><div class="chips">${chips('pf', PF, k => PF[k][0])}</div></div>
+  <div class="grp"><h3>型號</h3><div class="chips">${Object.keys(MC).length ? chips('md', MC, k => MC[k]) : '<span class="sl">比價後顯示</span>'}</div></div>
+  <div class="grp"><h3>包裝</h3><div class="chips">${chips('pk', PK, k => PK[k]).replace(/>(單件|多入|組合)</g, (a, b) => '>' + pkLabel[b] + '<')}</div></div>
+  <div class="grp"><h3>單價區間（元／${unitWord}）</h3><div class="rng"><input id="mn" inputmode="decimal" placeholder="最低" value="${f.min}">～<input id="mx" inputmode="decimal" placeholder="最高" value="${f.max}"></div></div>
+  <div class="grp"><h3>其他</h3><div class="chips">${toggleChip(f.sold, '#ef8a2b', '只看有銷量', 'sold')}${toggleChip(f.rated, '#c77700', '只看有評分', 'rated')}</div></div>
+  <div class="grp" style="margin:0"><h3>排序</h3><select id="sort">${[['unit', '單價 低→高'], ['price', '總價 低→高'], ['sold', '已售 多→少'], ['rating', '評分 高→低']].map(([v, t]) => `<option value="${v}" ${f.sort == v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
+  $('mn').oninput = e => { f.min = e.target.value; pg = 1; draw(true); };
+  $('mx').oninput = e => { f.max = e.target.value; pg = 1; draw(true); };
+  $('sort').onchange = e => { f.sort = e.target.value; pg = 1; draw(); };
+}
+$('side').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  if (c.dataset.act) f[c.dataset.act] = !f[c.dataset.act];
+  else { const s = f[c.dataset.k]; s.has(c.dataset.v) ? s.delete(c.dataset.v) : s.add(c.dataset.v); }
+  pg = 1; draw();
+});
+function ratingOf(x) { return x.rating != null ? x.rating : null; }
+function ratingHtml(x) {
+  if (x.rating != null) return `<span class="st">★</span> ${x.rating}${x.ratingCount ? `<span class="sl">（${fm(x.ratingCount)}）</span>` : ''}`;
+  if (x.sellerCredit) return `<span class="st">★</span> 賣家 ${fm(x.sellerCredit)}`;
+  return '<span class="sl">—</span>';
+}
+function pkHtml(x) {
+  const t = x.pack === '組合' ? '組合' : x.pack === '多入' ? x.qty + (x.unitName || unitWord) + '裝' : '單' + unitWord;
+  return `<span class="pk" style="color:${PK[x.pack]};border-color:${PK[x.pack]}">${t}</span>`;
+}
+function pfBar() {
+  const cnt = {}; ALL.forEach(x => cnt[x.pf] = (cnt[x.pf] || 0) + 1);
+  $('pfbar').innerHTML = Object.keys(PF).map(k => {
+    const st = STATUS[k];
+    const v = loading && !st ? '讀取中' : !st ? '—' : st.ok ? (cnt[k] || 0) + ' 筆' : '暫時讀不到';
+    return `<span class="pf" style="background:${PF[k][1]}"><b style="background:${PF[k][0]}">${k}</b><i style="color:${PF[k][0]}">${v}</i></span>`;
+  }).join('');
+}
+function draw(keepSide) {
+  if (!keepSide) side();
+  pfBar();
+  let r = ALL.filter(x => f.pf.has(x.pf) && f.md.has(x.model) && f.pk.has(x.pack) && (f.min === '' || x.unit >= +f.min) && (f.max === '' || x.unit <= +f.max) && (!f.sold || x.sold > 0) && (!f.rated || x.rating != null || x.sellerCredit));
+  const s = f.sort;
+  r.sort((a, b) => s === 'unit' ? a.unit - b.unit || (b.sold || 0) - (a.sold || 0) : s === 'price' ? a.price - b.price : s === 'sold' ? (b.sold || 0) - (a.sold || 0) : (ratingOf(b) ?? -1) - (ratingOf(a) ?? -1) || (b.sellerCredit || 0) - (a.sellerCredit || 0));
+  const u = r.map(x => x.unit), all = r.length, np = Math.max(1, Math.ceil(all / PS));
+  if (pg > np) pg = np;
+  const off = (pg - 1) * PS; const page = r.slice(off, off + PS);
+  $('sum').innerHTML = ALL.length ? `<div class="card0 hi"><div class="k">最低單價</div><div class="v">${u.length ? Math.min(...u) : '—'} 元</div></div><div class="card0"><div class="k">平均單價</div><div class="v">${u.length ? (u.reduce((a, b) => a + b, 0) / u.length).toFixed(1) : '—'} 元</div></div><div class="card0"><div class="k">符合筆數</div><div class="v" style="color:#5d4037">${all} 筆</div></div>` : '';
+  $('msg').innerHTML = ALL.length && !all ? '<div class="msg">篩選條件下沒有商品，請調整左邊的條件。</div>' : '';
+  $('tbl').style.visibility = all ? 'visible' : 'hidden';
+  $('tb').innerHTML = page.map((x, i) => { const [c, l] = PF[x.pf], bg = `background:${l}`;
+    return `<tr class="r"><td class="rk ${off + i === 0 && s === 'unit' ? 'top1' : ''}" style="${bg}">${off + i + 1}</td><td class="pfc" style="background:${c}">${x.pf}</td><td style="${bg}"><div class="nm" title="${x.name.replace(/"/g, '&quot;')}">${x.name}</div><div class="sl">${x.seller ? '賣家 ' + x.seller : ''}</div></td><td style="${bg}"><span class="md" style="background:${MC[x.model]}">${x.model}</span></td><td style="${bg}">${pkHtml(x)}</td><td class="tp" style="${bg}">${fm(x.price)} 元</td><td class="up" style="${bg}">${x.unit}<small> 元／${x.unitName || unitWord}</small></td><td class="rt" style="${bg}">${ratingHtml(x)}</td><td style="${bg};font-size:13px;color:#6b7a88">${fm(x.sold)}</td><td class="go" style="${bg}"><a href="${x.url}" target="_blank" rel="noopener" style="background:${c}">前往</a></td></tr>`; }).join('');
+  $('cards').innerHTML = page.map((x, i) => { const [c, l] = PF[x.pf];
+    return `<a class="c" href="${x.url}" target="_blank" rel="noopener" style="background:${l};text-decoration:none;color:inherit"><div class="l" style="background:${c}"><span class="n">${off + i + 1}</span>${x.pf}</div><div class="b"><div class="nm">${x.name}</div><div class="row"><span><span class="md" style="background:${MC[x.model]}">${x.model}</span> ${pkHtml(x)}</span><span class="up">${x.unit}<small> 元／${x.unitName || unitWord}</small></span></div><div class="row"><span class="sl">${x.seller ? '賣家 ' + x.seller + '｜' : ''}${ratingHtml(x)}｜已售 ${fm(x.sold)}</span><span class="tp">總價 ${fm(x.price)} 元</span></div></div></a>`; }).join('');
+  $('pager').innerHTML = np > 1 ? Array.from({ length: np }, (_, k) => `<span class="pgb ${k + 1 === pg ? 'on' : ''}" data-p="${k + 1}">${k + 1}</span>`).join('') + `<span class="pgi">第 ${off + 1}～${off + page.length} 筆，共 ${all} 筆</span>` : '';
+}
+$('pager').addEventListener('click', e => { const b = e.target.closest('.pgb'); if (!b) return; pg = +b.dataset.p; draw(true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+/* ---------- 查詢 ---------- */
+async function search(q) {
+  q = q.trim(); if (!q) return;
+  if (!GAS_URL) { $('msg').innerHTML = '<div class="msg">比價連線尚未部署完成。</div>'; return; }
+  ALL = []; STATUS = {}; MC = {}; loading = true; resetFilter(); $('btn').disabled = true;
+  $('msg').innerHTML = '<div class="msg">比價中，各平台讀取完會陸續排進來…</div>'; draw();
+  const raw = [];
+  await Promise.all(Object.keys(PF).map(async pf => {
+    try {
+      const r = await fetch(GAS_URL + '?q=' + encodeURIComponent(q) + '&pf=' + encodeURIComponent(pf));
+      const d = await r.json();
+      STATUS[pf] = d.status[pf] || { ok: false };
+      raw.push(...d.items);
+    } catch (e) { STATUS[pf] = { ok: false }; }
+    ALL = prepare(raw, q); f.md = new Set(Object.keys(MC)); draw();
+  }));
+  loading = false; $('btn').disabled = false;
+  if (!ALL.length) $('msg').innerHTML = '<div class="msg">各平台都沒有找到符合的商品，可以換個說法再查一次（例：只打品牌和品名）。</div>';
+  draw();
+}
+$('fm').addEventListener('submit', e => { e.preventDefault(); search($('q').value); });
+resetFilter(); draw();
+</script>
+</body>
+</html>
