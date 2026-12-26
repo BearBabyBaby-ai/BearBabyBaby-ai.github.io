@@ -85,7 +85,8 @@ table.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:18
 .olr .no{flex:0 0 24px;height:24px;border-radius:12px;background:var(--cl);color:var(--c);display:inline-flex;align-items:center;justify-content:center;font-size:13px;margin-top:3px}
 .mkp{padding:4px 0}
 .icards.one{grid-template-columns:1fr}
-.anns{display:flex;flex-direction:column;gap:14px}
+.anns{display:flex;flex-direction:column;gap:14px;margin-top:10px}
+.anng{font-size:18px;color:#6b4a2f;padding:8px 4px 0;border-top:1.5px dashed rgba(150,115,80,.3)}
 .ann .annh{display:flex;align-items:center;gap:10px;font-size:17px;color:var(--c);padding:0 4px 8px}
 .ann .lst{border-left-width:5px}
 .mkhr{height:0;border-top:1px solid rgba(47,174,151,.30);margin:10px 0}
@@ -335,7 +336,7 @@ function changesBlock(ch){var K={'新增':PALETTE[0],'修改':PALETTE[1],'移除
  return'<div class="tw hasc"><table class="t"><thead><tr><th scope="col">日期</th><th scope="col">變動</th><th scope="col">分類</th><th scope="col">項目</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="cards">'+cards+'</div>'}
 function annHTML(secs){return'<div class="anns">'+secs.map(function(s,si){var col=PALETTE[si%PALETTE.length],st='style="--c:'+col+';--cl:'+lighten(col,.86)+'"';
   var short=s.rows.length>=3&&s.rows.every(function(x){return x.length<=12&&!/[。，：:]/.test(x)});
-  return'<section class="ann" '+st+'><div class="annh">'+esc(s.name)+'<span class="icb">'+s.rows.length+' 項</span></div>'+(short?'<div class="chips" style="padding:12px 16px">'+s.rows.map(function(x){return'<span class="chip">'+esc(x)+'</span>'}).join('')+'</div>':'<div class="lst">'+s.rows.map(function(x){return'<div class="li">'+esc(x)+'</div>'}).join('')+'</div>')+'</section>'}).join('')+'</div>'}
+  if(!s.rows.length)return'<div class="anng">'+esc(s.name)+'</div>';return'<section class="ann" '+st+'><div class="annh">'+esc(s.name)+'<span class="icb">'+s.rows.length+' 項</span></div>'+(short?'<div class="chips" style="padding:12px 16px">'+s.rows.map(function(x){return'<span class="chip">'+esc(x)+'</span>'}).join('')+'</div>':'<div class="lst">'+s.rows.map(function(x){return'<div class="li">'+esc(x)+'</div>'}).join('')+'</div>')+'</section>'}).join('')+'</div>'}
 function viewVersion(ver){ver=ver||SITE.versions[0];
  var h='<div class="crumb">版本更新</div><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px"><div style="display:flex;align-items:center;gap:10px"><h2>版本</h2><div style="width:200px">'+verSelect('vs2')+'</div></div><span class="chip">每日 06:00 自動比對｜上次比對 '+esc(SITE.checked)+'</span></div><div id="vbody"><div class="hint">讀取中…</div></div>';
  setMain(h);var sel=$('vs2');sel.style.marginTop='0';sel.value=ver;sel.onchange=function(){go({v:'version',ver:sel.value})};
