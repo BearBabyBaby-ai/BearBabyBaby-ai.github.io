@@ -61,6 +61,19 @@ table.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:18
 .dead div{padding:9px 0;border-radius:14px;text-align:center;color:#fff;font-size:15px}
 .menu{display:none}
 .tabsel{display:none}
+.icards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.ic{background:#fffdf7;border:1.5px solid rgba(150,115,80,.18);border-left:5px solid var(--c);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 16px rgba(90,130,110,.10)}
+.ich{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.icn{font-size:20px;color:#3a2414}
+.icb{font-size:13px;padding:3px 10px;border-radius:10px;background:var(--cl);color:var(--c);border:1px solid var(--c)}
+.icm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:#8a6a4e;padding-bottom:10px;border-bottom:1px solid rgba(150,115,80,.18)}
+.icm .sep{color:rgba(150,115,80,.45)}
+.icm .chip2{padding:2px 10px;border-radius:10px;background:var(--cl);color:#4a2f1d}
+.icl{font-size:13px;color:#8a6a4e}
+.ici{display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#eaf7f2,#f7f1e3);border-radius:14px;padding:14px;min-height:120px}
+.ici img{width:110px;height:110px;object-fit:contain}
+.icx{background:#f4fbf8;border:1px solid rgba(47,174,151,.20);border-radius:14px;padding:10px 14px;font-size:14.5px;line-height:1.75;color:#4a2f1d}
+.icx .ict{font-size:13.5px;color:var(--c);margin-bottom:4px}
 @media (max-width:760px){
  .wrap{padding:14px;gap:12px}
  header{gap:10px;padding:2px}
@@ -74,6 +87,7 @@ table.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:18
  .tabs{display:none}
  .tabsel{display:block;height:44px;margin-top:0;font-size:15.5px}
  .tw.hasc{display:none}
+ .icards{grid-template-columns:1fr}
  .cards{display:flex;flex-direction:column;gap:12px}
  .card{border-radius:22px;overflow:hidden;color:#fff;box-shadow:0 10px 26px rgba(90,130,110,.16)}
  .card .ch{padding:14px 10px 4px;text-align:center;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
@@ -152,15 +166,16 @@ function setMain(h){$('main').innerHTML=h;window.scrollTo(0,0)}
 
 /* ---------- 項目表格（電腦）與資訊卡片（手機） ---------- */
 function splitItem(it){var req='',rest=[];(it.l||[]).forEach(function(x){if(/^需求[:：]/.test(x)&&!req)req=x.replace(/^需求[:：]\s*/,'');else rest.push(x)});return{req:req,rest:rest}}
-function itemsBlock(items,color,descName){
- var hasT=items.some(function(x){return x.t}),hasR=items.some(function(x){return(x.l||[]).some(function(y){return/^需求[:：]/.test(y)})});
- var th='<th scope="col">名稱</th>'+(hasT?'<th scope="col">基底</th>':'')+(hasR?'<th scope="col">需求</th>':'')+'<th scope="col">'+descName+'</th>';
- var rows='',cards='';
- items.forEach(function(it,i){var c=shade(color,i),s=splitItem(it),img=it.i?'<img src="'+esc(it.i)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'';
-  var req=esc(s.req).replace(/,\s*/g,'<br>'),desc=s.rest.map(esc).join('<br>');
-  rows+='<tr><th scope="row" style="background:'+c+'"><span class="nm">'+img+esc(it.n)+'</span></th>'+(hasT?'<td style="background:'+c+'">'+esc(it.t||'—')+'</td>':'')+(hasR?'<td style="background:'+c+';white-space:nowrap">'+(req||'—')+'</td>':'')+'<td style="background:'+c+'">'+(desc||'—')+'</td></tr>';
-  cards+='<article class="card" style="background:'+c+'"><div class="ch">'+img+esc(it.n)+'</div><div class="kg">'+(hasT?'<div class="kv"><span>基底</span><span>'+esc(it.t||'—')+'</span></div>':'')+(hasR?'<div class="kv"><span>需求</span><span>'+(req||'—')+'</span></div>':'')+(desc?'<div class="kv full"><span>'+descName+'</span><span>'+desc+'</span></div>':'')+'</div></article>'});
- return'<div class="tw hasc"><table class="t"><thead><tr>'+th+'</tr></thead><tbody>'+rows+'</tbody></table></div><div class="cards">'+cards+'</div>'}
+function lighten(hex,a){var n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return'rgb('+Math.round(r+(255-r)*a)+','+Math.round(g+(255-g)*a)+','+Math.round(b+(255-b)*a)+')'}
+function itemsBlock(items,color,descName,secName){
+ var cards='',cl=lighten(color,.85);
+ items.forEach(function(it){var s=splitItem(it);
+  var meta=[];if(it.t)meta.push('<span><span class="icl">基底</span> '+esc(it.t)+'</span>');if(s.req)meta.push('<span class="chip2">需求 '+esc(s.req)+'</span>');
+  cards+='<article class="ic" style="--c:'+color+';--cl:'+cl+'"><div class="ich"><span class="icn">'+esc(it.n)+'</span>'+(secName?'<span class="icb">'+esc(secName)+'</span>':'')+'</div>'
+   +(meta.length?'<div class="icm">'+meta.join('<span class="sep">｜</span>')+'</div>':'')
+   +(it.i?'<div class="ici"><img src="'+esc(it.i)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>':'')
+   +(s.rest.length?'<div class="icx"><div class="ict">'+descName+'</div>'+s.rest.map(esc).join('<br>')+'</div>':'')+'</article>'});
+ return'<div class="icards">'+cards+'</div>'}
 function rowsBlock(head,rows,color){
  var n=Math.max(head.length,rows.reduce(function(m,r){return Math.max(m,r.length)},0));
  var hd=[];for(var k=0;k<n;k++)hd.push(head[k]||'');
@@ -184,7 +199,7 @@ function viewPage(id,tab){var m=itemById(id);if(!m){setMain('<div class="hint">�
   if(secs.length>1)h+='<div class="tabs">'+secs.map(function(s,i){return'<button class="tab'+(i===tab?' on':'')+'" data-i="'+i+'">'+esc(s.name)+' '+secCount(s)+'</button>'}).join('')+'</div>';
   var s=secs[tab];
   if(!s)h+='<div class="hint">目前沒有資料</div>';
-  else{var col=PALETTE[tab%PALETTE.length],dn=/uniq/.test(id)?'詞綴':'說明';h+=s.items?itemsBlock(s.items,col,dn):rowsBlock(s.head||[],s.rows||[],col)}
+  else{var col=PALETTE[tab%PALETTE.length],dn=/uniq/.test(id)?'詞綴':'說明';h+=s.items?itemsBlock(s.items,col,dn,s.name):rowsBlock(s.head||[],s.rows||[],col)}
   $('main').innerHTML=h;
   $('main').querySelectorAll('.tab').forEach(function(b){b.onclick=function(){go({v:'page',id:id,tab:+b.dataset.i})}});
   var ts=$('tabsel');if(ts)ts.onchange=function(){go({v:'page',id:id,tab:+ts.value},true)};
@@ -293,7 +308,7 @@ function viewSearch(q,pick){$('q').value=q;setMain('<div class="crumb">查詢</d
     b+='<h3>'+esc(g.label)+'｜'+g.rows.length+' 筆</h3>';
     if(g.isV){b+=rowsBlock(['分段','內容'],g.rows.map(function(r){return[r[2]||'公告',r[4]]}),col);return}
     var sec=PAGES[g.pid].sections[g.si],idx=g.rows.map(function(r){return r[5]});
-    if(sec.items)b+=itemsBlock(idx.map(function(i){return sec.items[i]}).filter(Boolean),col,/uniq/.test(g.pid)?'詞綴':'說明');
+    if(sec.items)b+=itemsBlock(idx.map(function(i){return sec.items[i]}).filter(Boolean),col,/uniq/.test(g.pid)?'詞綴':'說明',sec.name);
     else b+=rowsBlock(sec.head||[],idx.map(function(i){return sec.rows[i]}).filter(Boolean),col)});
    $('main').innerHTML=b})
  }).catch(function(){if(CUR.v==='search')$('main').querySelector('.hint').textContent='資料還在建立中，稍後再試'})}
