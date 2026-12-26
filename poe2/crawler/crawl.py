@@ -2,6 +2,11 @@
 import json, os, re, sys, time, hashlib, datetime
 import urllib.request
 from bs4 import BeautifulSoup, NavigableString, Tag
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import zh
+
+# 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
+PARSER_VER = 2
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -64,23 +69,42 @@ def parse_card(d):
         t = clean(''.join(buf))
         if t: lines.append(t)
         buf.clear()
-    for k in kids[1:]:
-        if isinstance(k, Tag) and k.name in ('div', 'p', 'ul', 'table', 'br', 'hr'):
-            flush()
-            t = node_text(k) if k.name not in ('br', 'hr') else ''
-            if t: lines.append(t)
-        else:
-            buf.append(node_text(k) if isinstance(k, Tag) else str(k))
+    BLOCK = ('div', 'p', 'ul', 'li', 'table', 'br', 'hr')
+    def walk(nodes):
+        for k in nodes:
+            if isinstance(k, Tag) and k.name in BLOCK:
+                flush()
+                if k.name in ('br', 'hr'): continue
+                if k.find(BLOCK[:-2], recursive=False):
+                    walk(k.children)
+                    flush()
+                else:
+                    t = node_text(k)
+                    if t: lines.append(t)
+            else:
+                buf.append(node_text(k) if isinstance(k, Tag) else str(k))
+    walk(kids[1:])
     flush()
+    lines = [zh.line(x) for x in lines]
     if lines: it['l'] = lines
     return it if it.get('n') else None
 
 def parse_table(tb):
-    head = [clean(th.get_text(' ')) for th in tb.select('thead th')]
+    th_ = tb.find('thead', recursive=False)
+    tr0 = th_.find('tr') if th_ else None
+    head = [zh.name(clean(th.get_text(' '))) for th in tr0.find_all(['th', 'td'], recursive=False)] if tr0 else []
     rows = []
-    for tr in tb.select('tbody tr') or tb.select('tr'):
-        cells = [clean(td.get_text(' ')) for td in tr.find_all(['td', 'th'], recursive=False)]
+    bodies = tb.find_all('tbody', recursive=False) or [tb]
+    trs = [tr for b in bodies for tr in b.find_all('tr', recursive=False)]
+    for tr in trs:
+        cells = [zh.cell(clean(td.get_text(' '))) for td in tr.find_all(['td', 'th'], recursive=False)]
         if any(cells) and cells != head: rows.append(cells)
+    # 拿掉整欄都是空的欄位（例如只有圖示的欄）
+    n = max([len(head)] + [len(r) for r in rows]) if rows else 0
+    keep = [i for i in range(n) if any(i < len(r) and r[i] for r in rows)]
+    if rows and len(keep) < n:
+        head = [head[i] if i < len(head) else '' for i in keep] if head else head
+        rows = [[r[i] if i < len(r) else '' for i in keep] for r in rows]
     return head, rows
 
 def parse_mark(soup):
@@ -98,14 +122,14 @@ def parse_mark(soup):
 def parse_page(html):
     soup = BeautifulSoup(html, 'html.parser')
     title = clean(soup.title.get_text('')) if soup.title else ''
-    title = re.sub(r'\s*-\s*流亡2編年史.*$', '', title)
+    title = zh.name(re.sub(r'\s*-\s*流亡2編年史.*$', '', title))
     page = {'title': title, 'mark': parse_mark(soup), 'sections': []}
     main = soup.select_one('div.page-content') or soup
     for card in main.select('div.card'):
         h = card.find('h5', class_='card-header', recursive=False)
         if not h: continue
         name = clean(h.get_text(' '))
-        name = re.sub(r'\s*/\s*\d+\s*$', '', name).strip()
+        name = zh.name(re.sub(r'\s*/\s*\d+\s*$', '', name).strip())
         body = card.find('div', class_='card-body', recursive=False) or card
         cards = body.select('div.d-flex.border-top')
         sec = {'name': name}
@@ -156,6 +180,8 @@ def main():
     changes = load(os.path.join(DATA, 'changes.json'), [])
     today = NOW.strftime('%Y/%m/%d')
     new_changes = []
+    same_parser = load(os.path.join(DATA, 'site.json'), {}).get('pv') == PARSER_VER
+    if not same_parser: log('解析方式改版，本次不記資料變動')
     cache = {}
     def get(slug):
         if slug not in cache:
@@ -234,7 +260,7 @@ def main():
                     newp = old
                 else:
                     newp = {'id': pid, 'name': item['name'], 'group': g['name'], 'parts': [{'slug': pt['slug'], 'title': pt['title'], 'mark': pt['mark']} for pt in parts], 'sections': flat['sections']}
-                    new_changes += diff_page(old, newp, item['name'])
+                    if same_parser: new_changes += diff_page(old, newp, item['name'])
                     save(path, newp)
             if not newp: continue
             secs[pid] = [s['name'] for s in newp['sections']]
@@ -255,7 +281,7 @@ def main():
     save(os.path.join(DATA, 'changes.json'), changes)
     save(os.path.join(DATA, 'search.json'), search)
     site = {'groups': cfg['groups'], 'nav': cfg['nav'], 'counts': counts, 'secs': secs, 'versions': [v['v'] for v in versions],
-            'checked': NOW.strftime('%Y/%m/%d %H:%M'), 'items': len(search)}
+            'checked': NOW.strftime('%Y/%m/%d %H:%M'), 'items': len(search), 'pv': PARSER_VER}
     save(os.path.join(DATA, 'site.json'), site)
     log('完成：', len(search), '筆，變動', len(new_changes), '筆')
 
