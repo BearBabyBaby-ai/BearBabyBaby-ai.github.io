@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 18
+PARSER_VER = 19
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -243,6 +243,9 @@ EN_ZH = {'Breach': '裂痕', 'Ritual': '祭祀', 'Trial of the Sekhemas': '絲�
 
 def zh_text(x):
     """原站夾雜的英文：能對應中文的換成中文，內部代碼拿掉；整段都是英文代碼時回傳空字串"""
+    if isinstance(x, str) and ('{' in x or '}' in x):
+        x = MARKUP.sub(' ', x).replace('{', '').replace('}', '')
+        x = re.sub(r'[ \t]{2,}', ' ', x).strip()
     if not isinstance(x, str) or not ENG3.search(x): return x
     t = ACT.sub(lambda m: '第 %s 章' % m.group(1), x)
     t = LEVEL.sub(lambda m: '等級 %s' % m.group(1), t)
@@ -277,7 +280,9 @@ PAREN = re.compile(r'\s*[（(]([^（）()]*)[）)]')
 
 def mark_text(x):
     """說明文字裡的英文：常用遊戲用語換中文、網址與括號英文原名拿掉"""
-    if not ENG3.search(x) and 'http' not in x: return x
+    if not ENG3.search(x) and 'http' not in x and '{' not in x: return x
+    if '{' in x or '}' in x:
+        x = re.sub(r'[ \t]{2,}', ' ', MARKUP.sub(' ', x).replace('{', '').replace('}', '')).strip()
     t = URL.sub('', x)
     for p, r in TERMS: t = p.sub(r, t)
     t = re.sub(r'[ ]?(人物|頭目|增益|範圍)[ ]?(?=[^\s:：;,])', r'\1', t)
