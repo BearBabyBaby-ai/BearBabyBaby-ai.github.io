@@ -83,6 +83,15 @@ table.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:18
 .olr:last-child{border-bottom:0}
 .olr .no{flex:0 0 24px;height:24px;border-radius:12px;background:var(--cl);color:var(--c);display:inline-flex;align-items:center;justify-content:center;font-size:13px;margin-top:3px}
 .mkp{padding:4px 0}
+.mkhr{height:0;border-top:1px solid rgba(47,174,151,.30);margin:10px 0}
+.mkp+.mkl,.mkl+.mkp,.mkp+.kvl,.kvl+.mkp{margin-top:6px}
+.mkt{overflow-x:auto;margin:8px 0}
+.mkt table{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:14px}
+.mkt th{background:var(--c);color:#fff;padding:7px 8px;text-align:center;vertical-align:middle;font-weight:400}
+.mkt th:first-child{border-radius:10px 0 0 10px}.mkt th:last-child{border-radius:0 10px 10px 0}
+.mkt td{background:var(--cl);padding:7px 8px;text-align:center;vertical-align:middle;color:#4a2f1d}
+.mkt td.k0{color:var(--c)}
+.mkt td:first-child{border-radius:10px 0 0 10px}.mkt td:last-child{border-radius:0 10px 10px 0}
 .tip{background:#fff6e2;border-left:4px solid #e8b04c;border-radius:10px;padding:6px 12px;margin:6px 0}
 .tip .kvl{border-bottom:0}
 .icx .ict{font-size:13.5px;color:var(--c);margin-bottom:4px}
@@ -242,7 +251,8 @@ function markHTML(mark,title,idx){
   if(m.k==='h2'||(m.k==='h3'&&!g)){g={t:m.x,l:[]};gs.push(g);return}
   if(!g){g={t:title||'說明',l:[]};gs.push(g)}
   g.l.push(m)});
- function kvOr(x,cls){var kv=x.match(/^([^：:，。]{1,8})[：:]\s*(.+)$/);return kv?'<div class="kvl"><span class="k">'+esc(kv[1])+'</span><span class="v">'+esc(kv[2])+'</span></div>':'<div class="'+cls+'">'+esc(x)+'</div>'}
+ function chipList(x){var p=x.split(/\s*[,，、]\s*/);if(p.length>=2&&p.every(function(t){return t&&t.length<=20&&!/[。：:]/.test(t)}))return'<span class="chips">'+p.map(function(t){return'<span class="chip">'+esc(t)+'</span>'}).join('')+'</span>';return''}
+ function kvOr(x,cls){var kv=x.match(/^([^：:，。]{1,8})[：:]\s*(.+)$/);if(kv){var cv=chipList(kv[2]);return'<div class="kvl"><span class="k">'+esc(kv[1])+'</span><span class="v">'+(cv||esc(kv[2]))+'</span></div>'}var c=cls==='mkl'?chipList(x):'';return c?'<div class="mkl">'+c+'</div>':'<div class="'+cls+'">'+esc(x)+'</div>'}
  gs.forEach(function(x){var out=[],run=[],ol=[];
   function flushRun(){if(run.length>=3)out.push('<div class="chips">'+run.map(function(t){return'<span class="chip">'+esc(t)+'</span>'}).join('')+'</div>');else run.forEach(function(t){out.push('<div class="mkl">'+esc(t)+'</div>')});run=[]}
   function flushOl(){if(ol.length)out.push('<div class="ols">'+ol.map(function(t,i){return'<div class="olr"><span class="no">'+(i+1)+'</span><span>'+esc(t)+'</span></div>'}).join('')+'</div>');ol=[]}
@@ -251,6 +261,8 @@ function markHTML(mark,title,idx){
    flushOl();
    if(m.k==='li'&&m.x.length<=10&&!/[：:，。]/.test(m.x)){run.push(m.x);return}
    flushRun();
+   if(m.k==='hr'){out.push('<div class="mkhr"></div>');return}
+   if(m.k==='table'){out.push('<div class="mkt"><table><thead><tr>'+(m.h||[]).map(function(h){return'<th>'+esc(h)+'</th>'}).join('')+'</tr></thead><tbody>'+(m.r||[]).map(function(r,i){return'<tr>'+r.map(function(c,k){return'<td'+(k===0?' class="k0"':'')+'>'+esc(c||'—')+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>');return}
    if(/^h[3-6]$/.test(m.k)){out.push('<div class="mks">'+esc(m.x)+'</div>');return}
    if(m.k==='tip'){out.push('<div class="tip">'+kvOr(m.x,'mkp')+'</div>');return}
    if(m.k==='p'){out.push(kvOr(m.x,'mkp'));return}

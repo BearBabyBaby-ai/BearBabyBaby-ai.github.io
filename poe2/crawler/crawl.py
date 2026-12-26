@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 8
+PARSER_VER = 9
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -163,8 +163,22 @@ def parse_mark(soup):
     mc = soup.select_one('#markContent')
     if not mc: return []
     out = []
-    for el in mc.find_all(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'li', 'blockquote']):
+    for el in mc.find_all(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'li', 'blockquote', 'table']):
         if el.find_parent('table'): continue
+        if el.name == 'table':
+            th = el.find('thead')
+            if not th: continue
+            head = [zh.cell(clean(c.get_text(' '))) for c in th.find_all(['th', 'td'])]
+            rows = []
+            for tr in (el.find('tbody') or el).find_all('tr'):
+                if tr.find_parent('thead'): continue
+                r = [zh.cell(zh.line(clean(c.get_text(' ')))) for c in tr.find_all(['td', 'th'])]
+                if any(r): rows.append(r)
+            if rows: out.append({'k': 'table', 'h': head, 'r': rows})
+            continue
+        if el.name in ('h2', 'h3', 'h4', 'h5', 'h6') and not clean(el.get_text('')):
+            if out and out[-1]['k'] != 'hr': out.append({'k': 'hr', 'x': ''})
+            continue
         if el.name == 'li' and el.find('li'): continue
         if el.name == 'p' and (el.find_parent('li') or el.find_parent('blockquote')): continue
         t = clean(el.get_text(''))

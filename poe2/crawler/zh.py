@@ -73,9 +73,12 @@ def line(s):
     s = re.sub(r'：\s+', '：', s)
     s = re.sub(r'[:：]\s*Global(?![A-Za-z])', '：全域', s)
     s = re.sub(r'(?<=\d) Gold(?![A-Za-z])', ' 金幣', s)
+    s = re.sub(r'\b(Expedition|Breach|Ritual|Delirium|Abyss) Precursor Tablet\b', lambda m: _TAB[m.group(1)] + '先驅石板', s)
     return s
 
-_CELL = {'Any': '任意', 'Unarmed': '空手', 'Global': '全域', 'Normal': '一般', 'Yes': '是', 'No': '否', 'True': '是', 'False': '否'}
+_TAB = {'Expedition': '死境探險', 'Breach': '裂痕', 'Ritual': '祭祀', 'Delirium': '譫妄', 'Abyss': '深淵'}
+
+_CELL = {'Artifact': '文物', 'Any': '任意', 'Unarmed': '空手', 'Global': '全域', 'Normal': '一般', 'Yes': '是', 'No': '否', 'True': '是', 'False': '否'}
 
 def cell(s):
     """表格儲存格：只換整格固定英文"""
