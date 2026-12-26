@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 10
+PARSER_VER = 11
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -236,9 +236,14 @@ def parse_page(html):
             if lines and all(m):
                 sec['head'] = ['陣營', '城堡', '戰力', '指揮官']
                 sec['rows'] = [list(x.groups()) for x in m]
-            elif lines:
-                sec['head'] = ['說明']
-                sec['rows'] = [[zh.line(t)] for t in lines]
+            else:
+                # 分類說明文字併到頁面說明；連結清單（沒有句子的）不收
+                have = {m.get('x') for m in page['mark']}
+                for t in lines:
+                    t = zh.line(t)
+                    if len(t) >= 20 and re.search(r'[。，]', t) and t not in have:
+                        page['mark'].insert(1 if page['mark'] and page['mark'][0]['k'] == 'h1' else 0, {'k': 'p', 'x': t})
+                        have.add(t)
         if 'items' in sec or 'rows' in sec:
             if sec['name'] == 'Castles': sec['name'] = '城堡'
             page['sections'].append(sec)
