@@ -83,6 +83,7 @@ table.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:18
 .olr:last-child{border-bottom:0}
 .olr .no{flex:0 0 24px;height:24px;border-radius:12px;background:var(--cl);color:var(--c);display:inline-flex;align-items:center;justify-content:center;font-size:13px;margin-top:3px}
 .mkp{padding:4px 0}
+.icards.one{grid-template-columns:1fr}
 .mkhr{height:0;border-top:1px solid rgba(47,174,151,.30);margin:10px 0}
 .mkp+.mkl,.mkl+.mkp,.mkp+.kvl,.kvl+.mkp{margin-top:6px}
 .mkt{overflow-x:auto;margin:8px 0}
@@ -278,7 +279,7 @@ function markHTML(mark,title,idx){
   flushOl();flushRun();x.l=out});
  gs=gs.filter(function(x){return x.l.length});
  if(!gs.length)return'';
- return'<div class="icards mk">'+gs.map(function(x,i){var c=PALETTE[((idx||0)+i)%PALETTE.length];return'<article class="ic" style="--c:'+c+';--cl:'+lighten(c,.85)+'"><div class="ich"><span class="icn">'+esc(x.t)+'</span>'+(title&&x.t!==title?'<span class="icb">'+esc(title)+'</span>':'')+'</div><div class="icx">'+x.l.join('')+'</div></article>'}).join('')+'</div>'}
+ return'<div class="icards mk'+(gs.length===1?' one':'')+'">'+gs.map(function(x,i){var c=PALETTE[((idx||0)+i)%PALETTE.length];return'<article class="ic" style="--c:'+c+';--cl:'+lighten(c,.85)+'"><div class="ich"><span class="icn">'+esc(x.t)+'</span>'+(title&&x.t!==title?'<span class="icb">'+esc(title)+'</span>':'')+'</div><div class="icx">'+x.l.join('')+'</div></article>'}).join('')+'</div>'}
 function secCount(s){return(s.items||[]).length+(s.rows||[]).length}
 
 /* ---------- 分類頁 ---------- */
