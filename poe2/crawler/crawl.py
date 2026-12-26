@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 21
+PARSER_VER = 22
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -246,7 +246,7 @@ SMALL = [(re.compile(r'\s+_\w*_?\s+[\d\-]+(?=\s+—)'), ''), (re.compile(r'\s+_\
          (re.compile(r'(?<![A-Za-z])T(\d{1,2})(?!\d)'), r'\1 階'), (re.compile(r'\[X\]'), '[編號]'),
          (re.compile(r'\s+X\s*(?=[。，])'), ''), (re.compile(r'(?<![A-Za-z])ES\s*盾牌'), '能量護盾盾牌'),
          (re.compile(r'(?<![A-Za-z])HP(?![A-Za-z])'), '生命值'), (re.compile(r'(?<=[\u4e00-\u9fff\d%])\s+or\s+(?=[+\-\d\u4e00-\u9fff])'), ' 或 '),
-         (re.compile(r'(?<![A-Za-z_])A(\d)(?![\d_])'), r'第 \1 章'), (re.compile(r'能力 A'), '能力甲'), (re.compile(r'能力 B'), '能力乙'), (re.compile(r'[:：]\s*[a-z]{1,3}$'), '\x00')]
+         (re.compile(r'(?<![A-Za-z_])A(\d)(?![\d_])'), r'第 \1 章'), (re.compile(r'能力 A'), '能力甲'), (re.compile(r'能力 B'), '能力乙'), (re.compile(r'[:：]\s*[a-z]{1,3}(?:\s+[a-z]{1,3})*$'), '\x00')]
 
 def small_fix(x):
     """短英文殘留：數量 x5→×5、地圖階級 T16→16 階、語音代碼、[X] 參數、縮寫換中文"""
@@ -280,6 +280,7 @@ def zh_text(x):
     t = re.sub(r'[（(]\s*/?\s*[）)]', '', t)
     t = re.sub(r'(?<![\w/])/\s+(?=\S)', '', t)
     t = re.sub(r'\s*\d+x$', '', t).strip()
+    t = small_fix(t)
     if re.match(r'^—\s*\S+$', t): return ''
     return t
 
@@ -308,7 +309,7 @@ def mark_text(x):
     rest = [w for w in re.findall(r'[A-Za-z]{3,}', t) if w not in KEYS and not ROMAN.match(w)]
     # 句子裡還有沒翻譯的英文名稱時整行不顯示，避免拿掉後句子不通
     if rest: return ''
-    t = t.strip()
+    t = small_fix(t.strip())
     if re.search(r'影片$|請前往$', t): return ''
     return t
 
