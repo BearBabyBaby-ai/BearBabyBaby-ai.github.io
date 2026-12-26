@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 13
+PARSER_VER = 14
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -77,16 +77,19 @@ def parse_card(d):
             if isinstance(k, Tag) and k.name in BLOCK:
                 flush()
                 if k.name in ('br', 'hr'): continue
-                if k.find(BLOCK[:-2], recursive=False):
+                if k.find(BLOCK[:-2], recursive=False) or k.find(('br', 'hr')):
                     walk(k.children)
                     flush()
                 else:
                     t = node_text(k)
                     if t: lines.append(t)
+            elif isinstance(k, Tag) and k.find(('br', 'hr')):
+                walk(k.children)
             else:
                 buf.append(node_text(k) if isinstance(k, Tag) else str(k))
     walk(kids[1:])
     flush()
+    lines = [p.strip() for x in lines for p in x.split('\\') if p.strip()]
     lines = [zh.line(x) for x in lines]
     if lines: it['l'] = lines
     return it if it.get('n') else None
