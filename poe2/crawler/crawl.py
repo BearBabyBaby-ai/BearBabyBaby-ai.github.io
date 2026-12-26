@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 7
+PARSER_VER = 8
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -163,13 +163,22 @@ def parse_mark(soup):
     mc = soup.select_one('#markContent')
     if not mc: return []
     out = []
-    for el in mc.find_all(['h1', 'h2', 'h3', 'h4', 'p', 'li']):
+    for el in mc.find_all(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'li', 'blockquote']):
+        if el.find_parent('table'): continue
         if el.name == 'li' and el.find('li'): continue
-        if el.name == 'p' and el.find_parent('li'): continue
+        if el.name == 'p' and (el.find_parent('li') or el.find_parent('blockquote')): continue
         t = clean(el.get_text(''))
         # 沒有中文的段落（站上未翻譯的英文說明）不收
         if not t or not re.search(r'[\u4e00-\u9fff]', t): continue
-        out.append({'k': el.name, 'x': zh.line(t)})
+        k = el.name
+        if k == 'li':
+            par = el.find_parent(['ol', 'ul'])
+            k = 'ol' if par is not None and par.name == 'ol' else 'li'
+        elif k == 'blockquote':
+            k = 'tip'
+        elif k == 'h6':
+            k = 'h5'
+        out.append({'k': k, 'x': zh.line(t)})
     return out
 
 def parse_page(html):

@@ -76,7 +76,15 @@ table.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:18
 .mk{align-items:start}
 .icx .mkl{padding:3px 0;border-bottom:1px dashed rgba(47,174,151,.18)}
 .icx .mkl:last-child{border-bottom:0}
-.icx .mks{margin-top:8px;color:var(--c)}
+.icx .mks{margin-top:10px;padding-top:8px;border-top:1px solid rgba(47,174,151,.22);color:var(--c);font-size:15px}
+.icx .mks:first-child{margin-top:0;padding-top:0;border-top:0}
+.ols{display:flex;flex-direction:column;gap:2px;margin:4px 0}
+.olr{display:flex;gap:10px;align-items:flex-start;padding:4px 0;border-bottom:1px dashed rgba(47,174,151,.18)}
+.olr:last-child{border-bottom:0}
+.olr .no{flex:0 0 24px;height:24px;border-radius:12px;background:var(--cl);color:var(--c);display:inline-flex;align-items:center;justify-content:center;font-size:13px;margin-top:3px}
+.mkp{padding:4px 0}
+.tip{background:#fff6e2;border-left:4px solid #e8b04c;border-radius:10px;padding:6px 12px;margin:6px 0}
+.tip .kvl{border-bottom:0}
 .icx .ict{font-size:13.5px;color:var(--c);margin-bottom:4px}
 .lst{background:#fffdf7;border:1.5px solid rgba(150,115,80,.18);border-left:5px solid var(--c);border-radius:18px;padding:4px 0;box-shadow:0 6px 16px rgba(90,130,110,.10)}
 .lst .li{padding:10px 16px;border-bottom:1px dashed rgba(150,115,80,.22);display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:15px;line-height:1.7;color:#4a2f1d}
@@ -234,11 +242,20 @@ function markHTML(mark,title,idx){
   if(m.k==='h2'||(m.k==='h3'&&!g)){g={t:m.x,l:[]};gs.push(g);return}
   if(!g){g={t:title||'說明',l:[]};gs.push(g)}
   g.l.push(m)});
- gs.forEach(function(x){var out=[],run=[];function flush(){if(run.length>=3)out.push('<div class="chips">'+run.map(function(t){return'<span class="chip">'+esc(t)+'</span>'}).join('')+'</div>');else run.forEach(function(t){out.push('<div class="mkl">'+esc(t)+'</div>')});run=[]}
-  x.l.forEach(function(m){if(m.k==='li'&&m.x.length<=10&&!/[：:，。]/.test(m.x)){run.push(m.x);return}flush();
-   if(m.k==='h3'||m.k==='h4'){out.push('<div class="mks">'+esc(m.x)+'</div>');return}
-   var kv=m.x.match(/^([^：:，。]{1,8})[：:]\s*(.+)$/);out.push(kv?'<div class="kvl"><span class="k">'+esc(kv[1])+'</span><span class="v">'+esc(kv[2])+'</span></div>':'<div class="mkl">'+esc(m.x)+'</div>')});
-  flush();x.l=out});
+ function kvOr(x,cls){var kv=x.match(/^([^：:，。]{1,8})[：:]\s*(.+)$/);return kv?'<div class="kvl"><span class="k">'+esc(kv[1])+'</span><span class="v">'+esc(kv[2])+'</span></div>':'<div class="'+cls+'">'+esc(x)+'</div>'}
+ gs.forEach(function(x){var out=[],run=[],ol=[];
+  function flushRun(){if(run.length>=3)out.push('<div class="chips">'+run.map(function(t){return'<span class="chip">'+esc(t)+'</span>'}).join('')+'</div>');else run.forEach(function(t){out.push('<div class="mkl">'+esc(t)+'</div>')});run=[]}
+  function flushOl(){if(ol.length)out.push('<div class="ols">'+ol.map(function(t,i){return'<div class="olr"><span class="no">'+(i+1)+'</span><span>'+esc(t)+'</span></div>'}).join('')+'</div>');ol=[]}
+  x.l.forEach(function(m){
+   if(m.k==='ol'){flushRun();ol.push(m.x);return}
+   flushOl();
+   if(m.k==='li'&&m.x.length<=10&&!/[：:，。]/.test(m.x)){run.push(m.x);return}
+   flushRun();
+   if(/^h[3-6]$/.test(m.k)){out.push('<div class="mks">'+esc(m.x)+'</div>');return}
+   if(m.k==='tip'){out.push('<div class="tip">'+kvOr(m.x,'mkp')+'</div>');return}
+   if(m.k==='p'){out.push(kvOr(m.x,'mkp'));return}
+   out.push(kvOr(m.x,'mkl'))});
+  flushOl();flushRun();x.l=out});
  gs=gs.filter(function(x){return x.l.length});
  if(!gs.length)return'';
  return'<div class="icards mk">'+gs.map(function(x,i){var c=PALETTE[((idx||0)+i)%PALETTE.length];return'<article class="ic" style="--c:'+c+';--cl:'+lighten(c,.85)+'"><div class="ich"><span class="icn">'+esc(x.t)+'</span>'+(title&&x.t!==title?'<span class="icb">'+esc(title)+'</span>':'')+'</div><div class="icx">'+x.l.join('')+'</div></article>'}).join('')+'</div>'}
