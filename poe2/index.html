@@ -78,6 +78,23 @@ table.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:18
 .icx .mkl:last-child{border-bottom:0}
 .icx .mks{margin-top:8px;color:var(--c)}
 .icx .ict{font-size:13.5px;color:var(--c);margin-bottom:4px}
+.lst{background:#fffdf7;border:1.5px solid rgba(150,115,80,.18);border-left:5px solid var(--c);border-radius:18px;padding:4px 0;box-shadow:0 6px 16px rgba(90,130,110,.10)}
+.lst .li{padding:10px 16px;border-bottom:1px dashed rgba(150,115,80,.22);display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:15px;line-height:1.7;color:#4a2f1d}
+.lst .li:last-child{border-bottom:0}
+.lst .ln{color:var(--c);font-size:16px}
+.lst .no{min-width:28px;height:28px;border-radius:14px;background:var(--cl);color:var(--c);display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.lst .ld{flex:1 1 260px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:3px 11px;border-radius:10px;background:var(--cl);color:#4a2f1d;font-size:14px;border:1px solid rgba(150,115,80,.15)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.tile{background:#fffdf7;border:1.5px solid rgba(150,115,80,.18);border-top:4px solid var(--c);border-radius:16px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:14.5px;color:#3a2414}
+.tile img{width:72px;height:72px;object-fit:contain}
+.kvl{display:flex;gap:10px;padding:4px 0;border-bottom:1px dashed rgba(47,174,151,.18)}
+.kvl:last-child{border-bottom:0}
+.kvl .k{color:var(--c);flex:0 0 auto;min-width:4.5em}
+.kvl .v{flex:1}
+.icx .chips{margin:4px 0}
+.blk{margin-bottom:16px}
 @media (max-width:760px){
  .wrap{padding:14px;gap:12px}
  header{gap:10px;padding:2px}
@@ -92,6 +109,7 @@ table.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:18
  .tabsel{display:block;height:44px;margin-top:0;font-size:15.5px}
  .tw.hasc{display:none}
  .icards{grid-template-columns:1fr}
+ .tiles{grid-template-columns:repeat(2,1fr)}
  .cards{display:flex;flex-direction:column;gap:12px}
  .card{border-radius:22px;overflow:hidden;color:#fff;box-shadow:0 10px 26px rgba(90,130,110,.16)}
  .card .ch{padding:14px 10px 4px;text-align:center;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
@@ -172,14 +190,36 @@ function setMain(h){$('main').innerHTML=h;window.scrollTo(0,0)}
 function splitItem(it){var req='',rest=[];(it.l||[]).forEach(function(x){if(/^需求[:：]/.test(x)&&!req)req=x.replace(/^需求[:：]\s*/,'');else rest.push(x)});return{req:req,rest:rest}}
 function lighten(hex,a){var n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return'rgb('+Math.round(r+(255-r)*a)+','+Math.round(g+(255-g)*a)+','+Math.round(b+(255-b)*a)+')'}
 function itemsBlock(items,color,descName,secName){
- var cards='',cl=lighten(color,.85);
+ var cl=lighten(color,.85),st='style="--c:'+color+';--cl:'+cl+'"';
+ var anyIcon=items.some(function(x){return x.i}),maxL=items.reduce(function(m,x){return Math.max(m,(x.l||[]).length)},0);
+ if(anyIcon&&maxL===0)return'<div class="tiles" '+st+'>'+items.map(function(it){return'<div class="tile">'+(it.i?'<img src="'+esc(it.i)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<div>'+esc(it.n)+'</div></div>'}).join('')+'</div>';
+ if(!anyIcon&&maxL<=1)return'<div class="lst" '+st+'>'+items.map(function(it){var d=(it.l||[])[0];return'<div class="li"><span class="ln">'+esc(it.n)+'</span>'+(d?'<span class="ld">'+esc(d)+'</span>':'')+'</div>'}).join('')+'</div>';
+ var cards='';
  items.forEach(function(it){var s=splitItem(it);
   var meta=[];if(it.t)meta.push('<span><span class="icl">基底</span> '+esc(it.t)+'</span>');if(s.req)meta.push('<span class="chip2">需求 '+esc(s.req)+'</span>');
   cards+='<article class="ic" style="--c:'+color+';--cl:'+cl+'"><div class="ich"><span class="icn">'+esc(it.n)+'</span>'+(secName?'<span class="icb">'+esc(secName)+'</span>':'')+'</div>'
    +(meta.length?'<div class="icm">'+meta.join('<span class="sep">｜</span>')+'</div>':'')
    +(it.i?'<div class="ici"><img src="'+esc(it.i)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>':'')
-   +(s.rest.length?'<div class="icx"><div class="ict">'+descName+'</div>'+s.rest.map(esc).join('<br>')+'</div>':'')+'</article>'});
+   +(s.rest.length?'<div class="icx"><div class="ict">'+descName+'</div>'+lineHTML(s.rest)+'</div>':'')+'</article>'});
  return'<div class="icards">'+cards+'</div>'}
+function lineHTML(arr){var kv=arr.filter(function(x){return /^[^：:]{1,8}[：:]\s*\S/.test(x)}).length;
+ if(kv>=2)return arr.map(function(x){var m=x.match(/^([^：:]{1,8})[：:]\s*(.+)$/);return m?'<div class="kvl"><span class="k">'+esc(m[1])+'</span><span class="v">'+esc(m[2])+'</span></div>':'<div class="kvl"><span class="v">'+esc(x)+'</span></div>'}).join('');
+ return arr.map(esc).join('<br>')}
+function gemNames(t){var out=[];String(t).split(/\s+/).forEach(function(w){if(!w)return;var p=out[out.length-1];if(p&&(/^(I|II|III|IV|V|VI)$/.test(w)||(/^[A-Za-z]+$/.test(w)&&/[A-Za-z]$/.test(p))))out[out.length-1]=p+' '+w;else out.push(w)});return out}
+var KEYZH={Connected:'相連區域'};
+function smartRows(head,rows,color,title){
+ var cl=lighten(color,.85),st='style="--c:'+color+';--cl:'+cl+'"';
+ var gemRe=/^(.+?) \((\d+)\)\s*(.*)$/;
+ if(!head.length&&rows.length&&rows.every(function(r){return r.length===1&&gemRe.test(r[0])}))
+  return'<div class="lst" '+st+'>'+rows.map(function(r){var m=r[0].match(gemRe);return'<div class="li"><span class="ln">'+esc(m[1])+'</span><span class="chip">等級 '+esc(m[2])+'</span><span class="chips">'+m[3].split(/\s*,\s*/).filter(Boolean).map(function(t){return'<span class="chip">'+esc(t)+'</span>'}).join('')+'</span></div>'}).join('')+'</div>';
+ if(head.length<=1&&rows.every(function(r){return r.length<=1}))
+  return'<div class="lst" '+st+'>'+rows.map(function(r){return'<div class="li">'+esc(r[0]||'—')+'</div>'}).join('')+'</div>';
+ if(head.length===2&&(head[1]==='顯示物品素質'||head[0]==='項目')){
+  var ls=rows.filter(function(r){return r[1]&&r[0]!=='Topologies'}).map(function(r){return'<div class="kvl"><span class="k">'+esc(KEYZH[r[0]]||r[0])+'</span><span class="v">'+esc(r[1])+'</span></div>'}).join('');
+  return ls?'<div class="icards blk"><article class="ic" '+st+'>'+(title?'<div class="ich"><span class="icn">'+esc(title)+'</span></div>':'')+'<div class="icx">'+ls+'</div></article></div>':'<div class="hint">目前沒有資料</div>'}
+ if(head.length===2&&head[0]==='階級'&&head[1]==='寶石')
+  return'<div class="icards">'+rows.map(function(r){var g=gemNames(r[1]||'');return'<article class="ic" '+st+'><div class="ich"><span class="icn">階級 '+esc(r[0])+'</span><span class="icb">'+g.length+' 個</span></div><div class="chips">'+g.map(function(x){return'<span class="chip">'+esc(x)+'</span>'}).join('')+'</div></article>'}).join('')+'</div>';
+ return rowsBlock(head,rows,color)}
 function rowsBlock(head,rows,color){
  var n=Math.max(head.length,rows.reduce(function(m,r){return Math.max(m,r.length)},0));
  var hd=[];for(var k=0;k<n;k++)hd.push(head[k]||'');
@@ -193,7 +233,12 @@ function markHTML(mark,title,idx){
  (mark||[]).forEach(function(m){if(m.k==='h1')return;
   if(m.k==='h2'||(m.k==='h3'&&!g)){g={t:m.x,l:[]};gs.push(g);return}
   if(!g){g={t:title||'說明',l:[]};gs.push(g)}
-  g.l.push(m.k==='h3'||m.k==='h4'?'<div class="mks">'+esc(m.x)+'</div>':'<div class="mkl">'+esc(m.x)+'</div>')});
+  g.l.push(m)});
+ gs.forEach(function(x){var out=[],run=[];function flush(){if(run.length>=3)out.push('<div class="chips">'+run.map(function(t){return'<span class="chip">'+esc(t)+'</span>'}).join('')+'</div>');else run.forEach(function(t){out.push('<div class="mkl">'+esc(t)+'</div>')});run=[]}
+  x.l.forEach(function(m){if(m.k==='li'&&m.x.length<=10&&!/[：:，。]/.test(m.x)){run.push(m.x);return}flush();
+   if(m.k==='h3'||m.k==='h4'){out.push('<div class="mks">'+esc(m.x)+'</div>');return}
+   var kv=m.x.match(/^([^：:，。]{1,8})[：:]\s*(.+)$/);out.push(kv?'<div class="kvl"><span class="k">'+esc(kv[1])+'</span><span class="v">'+esc(kv[2])+'</span></div>':'<div class="mkl">'+esc(m.x)+'</div>')});
+  flush();x.l=out});
  gs=gs.filter(function(x){return x.l.length});
  if(!gs.length)return'';
  return'<div class="icards mk">'+gs.map(function(x,i){var c=PALETTE[((idx||0)+i)%PALETTE.length];return'<article class="ic" style="--c:'+c+';--cl:'+lighten(c,.85)+'"><div class="ich"><span class="icn">'+esc(x.t)+'</span>'+(title&&x.t!==title?'<span class="icb">'+esc(title)+'</span>':'')+'</div><div class="icx">'+x.l.join('')+'</div></article>'}).join('')+'</div>'}
@@ -211,7 +256,7 @@ function viewPage(id,tab){var m=itemById(id);if(!m){setMain('<div class="hint">�
   if(secs.length>1)h+='<div class="tabs">'+secs.map(function(s,i){return'<button class="tab'+(i===tab?' on':'')+'" data-i="'+i+'">'+esc(s.name)+' '+secCount(s)+'</button>'}).join('')+'</div>';
   var s=secs[tab];
   if(!s)h+='<div class="hint">目前沒有資料</div>';
-  else{var col=PALETTE[tab%PALETTE.length],dn=/uniq/.test(id)?'詞綴':'說明';h+=s.items?itemsBlock(s.items,col,dn,s.name):rowsBlock(s.head||[],s.rows||[],col)}
+  else{var col=PALETTE[tab%PALETTE.length],dn=/uniq/.test(id)?'詞綴':'說明';h+=s.items?itemsBlock(s.items,col,dn,s.name):smartRows(s.head||[],s.rows||[],col,s.name)}
   $('main').innerHTML=h;
   $('main').querySelectorAll('.tab').forEach(function(b){b.onclick=function(){go({v:'page',id:id,tab:+b.dataset.i})}});
   var ts=$('tabsel');if(ts)ts.onchange=function(){go({v:'page',id:id,tab:+ts.value},true)};
@@ -227,14 +272,15 @@ var GUIDE={title:'終局入門：打完第 6 章之後做什麼',date:'2026/12/2
  atlas:[['點滿','需要 75 點'],['點數來源','要塞中有圖示的地圖、任務目標'],['多選一','部分提高難度的天賦改為多選一，可選擇不拿'],['仲裁者','灰燼仲裁者與神聖仲裁者每次擊殺都會給點數'],['劇情','擊敗灰燼仲裁者後漏看多里亞尼劇情，12 月 17 日起再擊敗一次即可重看'],['聯盟頭目','專屬天賦點從 6 點降為 3 點，死境探險不受影響']],
  sword:[['地點','終局輿圖上的靜謐聖所，漆黑絲克瑪的神殿雕像'],['取得方式','裝備傳奇雙手劍長卷（需求等級 27），攻擊雕像後把長卷插進雕像'],['誠','基底詛咒之刃，需求等級 65，附帶技能完美拔刀，劍類技能 73% 物理傷害轉為混沌'],['代價','沒有在完美時機施放技能會累積熵能凋零，每層每秒 100 點混沌傷害；完美時機施放一次即清空']],
  mistakes:['抗性沒補滿就進地圖，被元素傷害秒殺','換界石沒鑑定，放不進地圖裝置','一直死還繼續疊詞綴，傳送門用完整張地圖白打','還沒準備好就去開聖祖殿或聖母殿，死一次就失去']};
-function kvTable(rows,color,h1,h2){return rowsBlock([h1,h2],rows,color)}
+function kvCard(title,rows,color){var st='style="--c:'+color+';--cl:'+lighten(color,.85)+'"';return'<div class="icards blk"><article class="ic" '+st+'><div class="ich"><span class="icn">'+esc(title)+'</span></div><div class="icx">'+rows.map(function(r){return'<div class="kvl"><span class="k">'+esc(r[0])+'</span><span class="v">'+esc(r[1])+'</span></div>'}).join('')+'</div></article></div>'}
+function numList(rows,color){var st='style="--c:'+color+';--cl:'+lighten(color,.85)+'"';return'<div class="lst blk" '+st+'>'+rows.map(function(r,i){return'<div class="li"><span class="no">'+(i+1)+'</span>'+(r[1]!==undefined?'<span class="ln">'+esc(r[0])+'</span><span class="ld">'+esc(r[1])+'</span>':'<span class="ld">'+esc(r[0])+'</span>')+'</div>'}).join('')+'</div>'}
 function viewGuide(){var G=GUIDE,h='<div class="crumb">終局 ／ 入門攻略</div><h2>'+esc(G.title)+'</h2><div class="crumb">'+G.date+'</div>';
- h+='<h3>進入終局步驟</h3>'+rowsBlock(['步驟','地點','要做什麼'],G.steps.map(function(s,i){return[String(i+1),s[0],s[1]]}),PALETTE[0]);
+ h+='<h3>進入終局步驟</h3>'+numList(G.steps,PALETTE[0]);
  h+='<div class="intro"><p>'+esc(G.fort)+'</p></div>';
  var tiers=[];for(var n=1;n<=16;n++)tiers.push([String(n),String(64+n)]);
- h+='<div class="row2"><section><h3>換界石階級</h3>'+rowsBlock(['階級','區域等級'],tiers,PALETTE[6])+'</section><section><h3>換界石規則</h3>'+kvTable(G.rules,PALETTE[1],'項目','說明')+'<h3>死亡與復活</h3>'+kvTable(G.death,PALETTE[4],'項目','說明')+'<h3>死一次就失去的地圖</h3><div class="dead">'+G.dead.map(function(d,i){return'<div style="background:'+shade(PALETTE[5],i)+'">'+esc(d)+'</div>'}).join('')+'</div></section></div>';
- h+='<div class="row2"><section><h3>輿圖天賦</h3>'+kvTable(G.atlas,PALETTE[2],'項目','說明')+'</section><section><h3>傳奇雙手劍「誠」</h3>'+kvTable(G.sword,PALETTE[3],'項目','說明')+'</section></div>';
- h+='<h3>新手常犯的錯</h3>'+rowsBlock(['#','內容'],G.mistakes.map(function(m,i){return[String(i+1),m]}),PALETTE[8]);
+ h+='<div class="row2"><section><h3>換界石階級</h3>'+rowsBlock(['階級','區域等級'],tiers,PALETTE[6])+'</section><section>'+kvCard('換界石規則',G.rules,PALETTE[1])+kvCard('死亡與復活',G.death,PALETTE[4])+'<h3>死一次就失去的地圖</h3><div class="dead">'+G.dead.map(function(d,i){return'<div style="background:'+shade(PALETTE[5],i)+'">'+esc(d)+'</div>'}).join('')+'</div></section></div>';
+ h+='<div class="row2"><section>'+kvCard('輿圖天賦',G.atlas,PALETTE[2])+'</section><section>'+kvCard('傳奇雙手劍「誠」',G.sword,PALETTE[3])+'</section></div>';
+ h+='<h3>新手常犯的錯</h3>'+numList(G.mistakes.map(function(m){return[m]}),PALETTE[8]);
  setMain(h)}
 
 /* ---------- 版本追蹤 ---------- */
@@ -321,7 +367,7 @@ function viewSearch(q,pick){$('q').value=q;setMain('<div class="crumb">查詢</d
     if(g.isV){b+=rowsBlock(['分段','內容'],g.rows.map(function(r){return[r[2]||'公告',r[4]]}),col);return}
     var sec=PAGES[g.pid].sections[g.si],idx=g.rows.map(function(r){return r[5]});
     if(sec.items)b+=itemsBlock(idx.map(function(i){return sec.items[i]}).filter(Boolean),col,/uniq/.test(g.pid)?'詞綴':'說明',sec.name);
-    else b+=rowsBlock(sec.head||[],idx.map(function(i){return sec.rows[i]}).filter(Boolean),col)});
+    else b+=smartRows(sec.head||[],idx.map(function(i){return sec.rows[i]}).filter(Boolean),col,sec.name)});
    $('main').innerHTML=b})
  }).catch(function(){if(CUR.v==='search')$('main').querySelector('.hint').textContent='資料還在建立中，稍後再試'})}
 
