@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 6
+PARSER_VER = 7
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -43,7 +43,9 @@ def node_text(n):
 
 def slug_of(href):
     if not href: return ''
-    m = re.search(r'poe2db\.tw/tw/([^?#"]+)', href)
+    # 站上連結可能是完整網址或 /tw/xxx 相對路徑
+    if re.match(r'https?://', href) and 'poe2db.tw' not in href: return ''
+    m = re.search(r'(?:poe2db\.tw)?/tw/([^/?#"]+)', href) or re.match(r'^([A-Za-z0-9_%.,\'-]+)$', href)
     return m.group(1) if m else ''
 
 def parse_card(d):
