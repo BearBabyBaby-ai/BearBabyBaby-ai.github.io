@@ -204,13 +204,20 @@ function build(){
 function setMain(h){$('main').innerHTML=h;window.scrollTo(0,0)}
 
 /* ---------- 項目表格（電腦）與資訊卡片（手機） ---------- */
+var WORDZH={Completed:'已完成'};
+function isCode(w){return /^[A-Za-z][A-Za-z0-9]*(_[A-Za-z0-9]+)+$/.test(w)||/^[A-Z][a-z0-9]+([A-Z][a-z0-9]*){1,}$/.test(w)}
+function tx(x){x=String(x==null?'':x);if(/^\s*\[DNT/i.test(x))return'';
+ x=x.replace(/\s+(\S+)\s+—\s+[^—]+$/,function(a,id){return /^[\x21-\x7e]+$/.test(id)?'':a});
+ x=x.split(/(\s+)/).filter(function(w){return !isCode(w)}).join('').replace(/\s{2,}/g,' ').trim();
+ if(WORDZH[x])x=WORDZH[x];
+ return /[\u4e00-\u9fffA-Za-z0-9]/.test(x)?x:''}
 function splitItem(it){var req='',rest=[];(it.l||[]).forEach(function(x){if(/^需求[:：]/.test(x)&&!req)req=x.replace(/^需求[:：]\s*/,'');else rest.push(x)});return{req:req,rest:rest}}
 function lighten(hex,a){var n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return'rgb('+Math.round(r+(255-r)*a)+','+Math.round(g+(255-g)*a)+','+Math.round(b+(255-b)*a)+')'}
 function itemsBlock(items,color,descName,secName){
  var cl=lighten(color,.85),st='style="--c:'+color+';--cl:'+cl+'"';
  var anyIcon=items.some(function(x){return x.i}),maxL=items.reduce(function(m,x){return Math.max(m,(x.l||[]).length)},0);
- if(anyIcon&&maxL===0)return'<div class="tiles" '+st+'>'+items.map(function(it){return'<div class="tile">'+(it.i?'<img src="'+esc(it.i)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<div>'+esc(it.n)+'</div></div>'}).join('')+'</div>';
- if(!anyIcon&&maxL<=1)return'<div class="lst" '+st+'>'+items.map(function(it){var d=(it.l||[])[0];return'<div class="li"><span class="ln">'+esc(it.n)+'</span>'+(d?'<span class="ld">'+esc(d)+'</span>':'')+'</div>'}).join('')+'</div>';
+ if(anyIcon&&maxL===0)return'<div class="tiles" '+st+'>'+items.map(function(it){return'<div class="tile">'+(it.i?'<img src="'+esc(it.i)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+(tx(it.n)?'<div>'+esc(tx(it.n))+'</div>':'')+'</div>'}).join('')+'</div>';
+ if(!anyIcon&&maxL<=1)return'<div class="lst" '+st+'>'+items.map(function(it){var d=(it.l||[])[0];d=tx(d);return'<div class="li"><span class="ln">'+esc(it.n)+'</span>'+(d?'<span class="ld">'+esc(d)+'</span>':'')+'</div>'}).join('')+'</div>';
  var cards='';
  items.forEach(function(it){var s=splitItem(it);
   var meta=[];if(it.t)meta.push('<span><span class="icl">基底</span> '+esc(it.t)+'</span>');if(s.req)meta.push('<span class="chip2">需求 '+esc(s.req)+'</span>');
@@ -219,7 +226,7 @@ function itemsBlock(items,color,descName,secName){
    +(it.i?'<div class="ici"><img src="'+esc(it.i)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>':'')
    +(s.rest.length?'<div class="icx"><div class="ict">'+descName+'</div>'+lineHTML(s.rest)+'</div>':'')+'</article>'});
  return'<div class="icards">'+cards+'</div>'}
-function lineHTML(arr){var kv=arr.filter(function(x){return /^[^：:]{1,8}[：:]\s*\S/.test(x)}).length;
+function lineHTML(arr){arr=arr.map(tx).filter(Boolean);var kv=arr.filter(function(x){return /^[^：:]{1,8}[：:]\s*\S/.test(x)}).length;
  if(kv>=2)return arr.map(function(x){var m=x.match(/^([^：:]{1,8})[：:]\s*(.+)$/);return m?'<div class="kvl"><span class="k">'+esc(m[1])+'</span><span class="v">'+esc(m[2])+'</span></div>':'<div class="kvl"><span class="v">'+esc(x)+'</span></div>'}).join('');
  return arr.map(esc).join('<br>')}
 function gemNames(t){var out=[];String(t).split(/\s+/).forEach(function(w){if(!w)return;var p=out[out.length-1];if(p&&(/^(I|II|III|IV|V|VI)$/.test(w)||(/^[A-Za-z]+$/.test(w)&&/[A-Za-z]$/.test(p))))out[out.length-1]=p+' '+w;else out.push(w)});return out}
@@ -230,14 +237,14 @@ function smartRows(head,rows,color,title){
  if(!head.length&&rows.length&&rows.every(function(r){return r.length===1&&gemRe.test(r[0])}))
   return'<div class="lst" '+st+'>'+rows.map(function(r){var m=r[0].match(gemRe);return'<div class="li"><span class="ln">'+esc(m[1])+'</span><span class="chip">等級 '+esc(m[2])+'</span><span class="chips">'+m[3].split(/\s*,\s*/).filter(Boolean).map(function(t){return'<span class="chip">'+esc(t)+'</span>'}).join('')+'</span></div>'}).join('')+'</div>';
  if(head.length<=1&&rows.every(function(r){return r.length<=1}))
-  return'<div class="lst" '+st+'>'+rows.map(function(r){return'<div class="li">'+esc(r[0]||'—')+'</div>'}).join('')+'</div>';
+  return'<div class="lst" '+st+'>'+rows.map(function(r){return tx(r[0])}).filter(Boolean).map(function(t){return'<div class="li">'+esc(t)+'</div>'}).join('')+'</div>';
  if(head.length===2&&(head[1]==='顯示物品素質'||head[0]==='項目')){
   var ls=rows.filter(function(r){return r[1]&&r[0]!=='Topologies'}).map(function(r){return'<div class="kvl"><span class="k">'+esc(KEYZH[r[0]]||r[0])+'</span><span class="v">'+esc(r[1])+'</span></div>'}).join('');
   return ls?'<div class="icards blk"><article class="ic" '+st+'>'+(title?'<div class="ich"><span class="icn">'+esc(title)+'</span></div>':'')+'<div class="icx">'+ls+'</div></article></div>':'<div class="hint">目前沒有資料</div>'}
  if(head.length===2&&head[0]==='階級'&&head[1]==='寶石')
   return'<div class="icards">'+rows.map(function(r){var g=gemNames(r[1]||'');return'<article class="ic" '+st+'><div class="ich"><span class="icn">階級 '+esc(r[0])+'</span><span class="icb">'+g.length+' 個</span></div><div class="chips">'+g.map(function(x){return'<span class="chip">'+esc(x)+'</span>'}).join('')+'</div></article>'}).join('')+'</div>';
  return rowsBlock(head,rows,color)}
-function rowsBlock(head,rows,color){
+function rowsBlock(head,rows,color){if(!head.some(function(h){return /代碼|指令/.test(h)}))rows=rows.map(function(r){return r.map(function(c){var t=tx(c);return t||(c&&/[\u4e00-\u9fff]/.test(c)?c:'—')})});
  var n=Math.max(head.length,rows.reduce(function(m,r){return Math.max(m,r.length)},0));
  var hd=[];for(var k=0;k<n;k++)hd.push(head[k]||'');
  var th=hd.map(function(x){return'<th scope="col">'+esc(x)+'</th>'}).join('');
@@ -284,7 +291,7 @@ function viewPage(id,tab){var m=itemById(id);if(!m){setMain('<div class="hint">�
   if(secs.length>1)h+='<label for="tabsel" style="position:absolute;left:-9999px">分頁</label><select class="vs tabsel" id="tabsel">'+secs.map(function(s,i){return'<option value="'+i+'"'+(i===tab?' selected':'')+'>'+esc(s.name)+'｜'+secCount(s)+' 筆</option>'}).join('')+'</select>';
   if(secs.length>1)h+='<div class="tabs">'+secs.map(function(s,i){return'<button class="tab'+(i===tab?' on':'')+'" data-i="'+i+'">'+esc(s.name)+' '+secCount(s)+'</button>'}).join('')+'</div>';
   var s=secs[tab];
-  if(!s)h+='<div class="hint">目前沒有資料</div>';
+  if(!s){if(!(tab===0&&p.parts&&p.parts.some(function(pt){return(pt.mark||[]).length>1})))h+='<div class="hint">目前沒有資料</div>'}
   else{var col=PALETTE[tab%PALETTE.length],dn=/uniq/.test(id)?'詞綴':'說明';h+=s.items?itemsBlock(s.items,col,dn,s.name):smartRows(s.head||[],s.rows||[],col,s.name)}
   $('main').innerHTML=h;
   $('main').querySelectorAll('.tab').forEach(function(b){b.onclick=function(){go({v:'page',id:id,tab:+b.dataset.i})}});
@@ -335,7 +342,7 @@ function viewVersion(ver){ver=ver||SITE.versions[0];
  }).catch(function(){if(CUR.v==='version')$('vbody').innerHTML='<div class="hint">資料還在建立中，稍後再試</div>'})}
 
 /* ---------- 自然語氣查詢（不靠關鍵字、不串 AI） ---------- */
-var FILL=/請問|麻煩|幫我|幫忙|給我|我要|我想|想要|想知道|想查|查詢|查一下|查看|查查|搜尋|搜索|尋找|找一下|找找|列出來|列出|顯示|看一下|看看|告訴我|一下|有哪些|有什麼|有沒有|是什麼|是哪些|是哪個|是誰|在哪裡|哪裡|什麼|哪些|哪個|哪一個|所有的|所有|全部的|全部|任何|相關的|相關|資料|資訊|清單|列表|一覽|的話|嗎|呢|吧|啊|呀|喔|哦|哪|類型|種類|類的|類別|類|的|了|嘛|有|是|要|查|找|看|請/g;
+var FILL=/要怎麼|怎麼樣|怎麼|怎樣|如何|方法|攻略|教學|請問|麻煩|幫我|幫忙|給我|我要|我想|想要|想知道|想查|查詢|查一下|查看|查查|搜尋|搜索|尋找|找一下|找找|列出來|列出|顯示|看一下|看看|告訴我|一下|有哪些|有什麼|有沒有|是什麼|是哪些|是哪個|是誰|在哪裡|哪裡|什麼|哪些|哪個|哪一個|所有的|所有|全部的|全部|任何|相關的|相關|資料|資訊|清單|列表|一覽|的話|嗎|呢|吧|啊|呀|喔|哦|哪|類型|種類|類的|類別|類|的|了|嘛|有|是|要|查|找|看|請/g;
 var INTENT=[
  [/傳奇裝備|傳奇物品|傳奇|暗金|unique/i,['unique','cow-uniques']],
  [/技能寶石|輔助寶石|精神寶石|族裔輔助|寶石/,['gem','cow-gems']],
@@ -344,25 +351,37 @@ var INTENT=[
  [/碑牌/,['end-tablet']],
  [/詞綴|詞條/,['mods']],[/昇華/,['ascend','cls-warrior','cls-ranger','cls-huntress','cls-witch','cls-sorceress','cls-duelist','cls-mercenary','cls-druid','cls-shadow','cls-monk']],
  [/關鍵天賦|核心天賦|天賦樹|天賦/,['passive']],[/任務/,['quest']],[/章節/,['act']],[/工藝|鑄匠台/,['crafting']],[/提示字|關鍵字/,['keywords']],
- [/版本|更新公告|改版/,['@v']]
+ [/版本|更新公告|改版|更新|改了|改動|調整/,['@v']]
 ];
+var CLS={'戰士':'cls-warrior','遊俠':'cls-ranger','女獵人':'cls-huntress','女巫':'cls-witch','女術者':'cls-sorceress','決鬥者':'cls-duelist','傭兵':'cls-mercenary','德魯伊':'cls-druid','暗影刺客':'cls-shadow','暗影':'cls-shadow','僧侶':'cls-monk','武僧':'cls-monk'};
+var SLOT=[[/頭盔|帽子|頭部|頭/,'頭部'],[/鞋子|靴子|長靴|鞋|靴/,'長靴'],[/手套|護手|手部/,'手部'],[/衣服|盔甲|胸甲|鎧甲/,'胸甲'],[/項鍊|項鏈/,'項鍊'],[/戒指/,'戒指'],[/腰帶/,'腰帶'],[/箭袋/,'箭袋'],[/法器/,'法器']];
 function parseQuery(q){var s=q.replace(/(\d)\.(?=\d)/g,'$1\u0002').replace(/[，。,.!！?？、；;：:「」『』（）()\[\]【】"'～~]/g,' ').replace(/\u0002/g,'.').trim(),pages=null,lv=null,sec='',re=[];
  var m=s.match(/(?:需求)?等級\s*(\d+)\s*(以下|以內|之內|以前|之前|以上|以後|之後)?|(\d+)\s*(?:等|級)\s*(以下|以內|之內|以前|之前|以上|以後|之後)?/);
  if(m){var n=+(m[1]||m[3]),w=m[2]||m[4]||'';lv={n:n,op:/以上|以後|之後/.test(w)?'ge':/以下|以內|之內|以前|之前/.test(w)?'le':'eq'};s=s.replace(m[0],' ')}
  var t=s.match(/階級\s*(\d+)/);if(t){re.push(new RegExp('階級\\s*'+t[1]+'(?!\\d)'));s=s.replace(t[0],' ')}
  var vm=s.match(/\d+\.\d+(?:\.\d+[a-z]?)?/i);if(vm){re.push(new RegExp(vm[0].replace(/\./g,'\\.'),'i'));pages=(pages||[]).concat(['@v']);s=s.replace(vm[0],' ')}
- INTENT.forEach(function(it){var mm=s.match(it[0]);if(mm){pages=(pages||[]).concat(it[1]);
+ var kw=[],secAll=[],latest=false;
+ if(/最近|最新|這次|本次|目前/.test(s)){latest=true;s=s.replace(/最近|最新|這次|本次|目前/g,' ')}
+ var cls=null;Object.keys(CLS).sort(function(a,b){return b.length-a.length}).forEach(function(k){if(!cls&&s.indexOf(k)>=0){cls=CLS[k];s=s.split(k).join(' ')}});
+ SLOT.forEach(function(sl){var mm=s.match(sl[0]);if(mm&&!secAll.length){secAll.push(sl[1]);s=s.replace(mm[0],' ')}});
+ INTENT.forEach(function(it){var mm=s.match(it[0]);if(mm){pages=(pages||[]).concat(it[1]);kw.push(mm[0]);
   var k=mm[0].match(/^(技能|輔助|精神|族裔)/);if(k&&/寶石|輔助/.test(mm[0]))sec=k[1];s=s.replace(mm[0],' ')}});
+ if(cls){var asc=/昇華/.test(kw.join(''));pages=[cls];if(asc)secAll.push('昇華');kw=kw.filter(function(x){return !/昇華/.test(x)})}
+ if(secAll.length&&!cls){var hasU=pages&&pages.indexOf('unique')>=0;pages=hasU?['armour','jewelry','offhand']:(pages||['armour','jewelry','offhand','unique']);if(hasU)secAll.push('傳奇')}
+ if(latest&&pages&&pages.indexOf('@v')>=0&&!vm&&SITE&&SITE.versions){re.push(new RegExp(SITE.versions[0].replace(/\./g,'\\.'),'i'))}
  s=s.replace(/新增/g,' 新增 ').replace(FILL,' ');
- var toks=s.split(/\s+|和|跟|與|及|或|還有/).map(function(x){return x.trim()}).filter(function(x){return x&&!/^\d+$/.test(x)});
- return{pages:pages,toks:toks,lv:lv,sec:sec,re:re}}
+ var toks=s.split(/\s+|和|跟|與|及|或|還有/).map(function(x){return x.trim().replace(/^(打敗|擊敗|擊殺|挑戰|打|去|到|加上|增加|提高|帶有|帶|加)(?=..)/,'')}).filter(function(x){return x&&!/^\d+$/.test(x)});
+ return{pages:pages,toks:toks,lv:lv,sec:sec,re:re,kw:kw,secAll:secAll}}
 function reqLevel(text){var m=text.match(/需求[:：][^｜]*?等級\s*(\d+)/);return m?+m[1]:null}
 function runSearch(q){var P=parseQuery(q),res=[];
  if(!P.toks.length&&!P.pages&&!P.lv&&!P.re.length)return{P:P,res:[]};
  SEARCH.forEach(function(r){var isV=r[0].indexOf('v:')===0;
-  if(P.pages){if(isV?P.pages.indexOf('@v')<0:P.pages.indexOf(r[0])<0)return}
-  if(P.sec&&!isV){var sn=(SITE.secs&&SITE.secs[r[0]]||[])[r[1]]||'';if(sn.indexOf(P.sec)<0)return}
-  var hay=(r[2]+'｜'+r[3]+'｜'+r[4]).toLowerCase();
+  var isM=r[1]===-1,sn=isV||isM?'':((SITE.secs&&SITE.secs[r[0]]||[])[r[1]]||'');
+  var hay=(r[2]+'｜'+r[3]+'｜'+r[4]+'｜'+sn).toLowerCase();
+  if(isM){if(P.secAll.length)return;for(var a=0;a<P.kw.length;a++)if(hay.indexOf(P.kw[a].toLowerCase())<0&&!(P.pages&&P.pages.indexOf(r[0])>=0))return;if(!P.toks.length&&!P.kw.length)return}
+  else if(P.pages){if(isV?P.pages.indexOf('@v')<0:P.pages.indexOf(r[0])<0)return}
+  if(P.sec&&!isV&&!isM){if(sn.indexOf(P.sec)<0)return}
+  for(var b=0;b<P.secAll.length;b++)if(sn.indexOf(P.secAll[b])<0)return;
   for(var j=0;j<P.re.length;j++)if(!P.re[j].test(hay))return;
   for(var i=0;i<P.toks.length;i++){var t=P.toks[i].toLowerCase();if(hay.indexOf(t)<0){
     /* 長詞拆成兩兩一組再比一次，例如「冰冷傷害」 */
@@ -371,7 +390,11 @@ function runSearch(q){var P=parseQuery(q),res=[];
   if(P.lv){var L=reqLevel(r[4]);if(L==null)return;if(P.lv.op==='le'&&L>P.lv.n)return;if(P.lv.op==='ge'&&L<P.lv.n)return;if(P.lv.op==='eq'&&L!==P.lv.n)return}
   res.push(r)});
  return{P:P,res:res}}
-function loadSearch(){return SEARCH?Promise.resolve(SEARCH):getJSON('search.json').then(function(s){SEARCH=s;return s})}
+function guideRows(){var G=GUIDE,o=[];function add(t,x){o.push(['guide',-1,t,'',x,0])}
+ G.steps.forEach(function(r){add('進入終局步驟',r[0]+'：'+r[1])});add('要塞',G.fort);
+ [['換界石規則',G.rules],['死亡與復活',G.death],['輿圖天賦',G.atlas],['傳奇雙手劍「誠」',G.sword]].forEach(function(p){p[1].forEach(function(r){add(p[0],r[0]+'：'+r[1])})});
+ add('死一次就失去的地圖',G.dead.join('、'));G.mistakes.forEach(function(m){add('新手常犯的錯',m)});return o}
+function loadSearch(){return SEARCH?Promise.resolve(SEARCH):getJSON('search.json').then(function(s){SEARCH=s.concat(guideRows());return SEARCH})}
 function viewSearch(q,pick){$('q').value=q;setMain('<div class="crumb">查詢</div><h2>'+esc(q)+'</h2><div class="hint">查詢中…</div>');
  loadSearch().then(function(){if(CUR.v!=='search'||CUR.q!==q)return;var R=runSearch(q),res=R.res;
   var h='<div class="crumb">查詢</div><h2>'+esc(q)+'</h2>';
@@ -379,7 +402,7 @@ function viewSearch(q,pick){$('q').value=q;setMain('<div class="crumb">查詢</d
   /* 第一層：查詢分類｜筆數 */
   var groups={},order=[];res.forEach(function(r){var isV=r[0].indexOf('v:')===0,key=r[0]+'#'+r[1];
    if(!groups[key]){var m=isV?null:itemById(r[0]),sn=isV?'':((SITE.secs&&SITE.secs[r[0]]||[])[r[1]]||''),lb=isV?'版本 '+r[0].slice(2):(m?m.it.name:r[0]);
-    groups[key]={pid:r[0],si:r[1],isV:isV,label:lb+(sn&&sn!==lb?'｜'+sn:''),rows:[]};order.push(key)}
+    if(r[1]===-1)sn='說明';groups[key]={pid:r[0],si:r[1],isV:isV,label:lb+(sn&&sn!==lb?'｜'+sn:''),rows:[]};order.push(key)}
    groups[key].rows.push(r)});
   if(pick==null){
    var rows='';order.forEach(function(k,i){var g=groups[k],c=PALETTE[i%PALETTE.length];
@@ -390,10 +413,11 @@ function viewSearch(q,pick){$('q').value=q;setMain('<div class="crumb">查詢</d
    return}
   /* 第二層：該分類全部資料（不設筆數上限） */
   var keys=pick==='*'?order:[pick];
-  Promise.all(keys.map(function(k){var g=groups[k];return g&&!g.isV?loadPage(g.pid):Promise.resolve()})).then(function(){if(CUR.v!=='search'||CUR.q!==q||CUR.pick!==pick)return;
+  Promise.all(keys.map(function(k){var g=groups[k];return g&&!g.isV&&g.si!==-1?loadPage(g.pid):Promise.resolve()})).then(function(){if(CUR.v!=='search'||CUR.q!==q||CUR.pick!==pick)return;
    var b=h;keys.forEach(function(k){var g=groups[k];if(!g)return;var col=PALETTE[order.indexOf(k)%PALETTE.length];
     b+='<h3>'+esc(g.label)+'｜'+g.rows.length+' 筆</h3>';
     if(g.isV){b+=rowsBlock(['分段','內容'],g.rows.map(function(r){return[r[2]||'公告',r[4]]}),col);return}
+    if(g.si===-1){b+='<div class="lst" style="--c:'+col+';--cl:'+lighten(col,.85)+'">'+g.rows.map(function(r){return'<div class="li"><span class="ln">'+esc(r[2])+'</span><span class="ld">'+esc(r[4])+'</span></div>'}).join('')+'</div>';return}
     var sec=PAGES[g.pid].sections[g.si],idx=g.rows.map(function(r){return r[5]});
     if(sec.items)b+=itemsBlock(idx.map(function(i){return sec.items[i]}).filter(Boolean),col,/uniq/.test(g.pid)?'詞綴':'說明',sec.name);
     else b+=smartRows(sec.head||[],idx.map(function(i){return sec.rows[i]}).filter(Boolean),col,sec.name)});

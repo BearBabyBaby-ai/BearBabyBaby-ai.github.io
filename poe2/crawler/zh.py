@@ -73,6 +73,9 @@ def line(s):
     s = re.sub(r'：\s+', '：', s)
     s = re.sub(r'[:：]\s*Global(?![A-Za-z])', '：全域', s)
     s = re.sub(r'(?<=\d) Gold(?![A-Za-z])', ' 金幣', s)
+    s = re.sub(r'Has (\d+) (Augment|Jewel) Sockets? \(Hidden\)', lambda m: '擁有 ' + m.group(1) + ' 個' + ('增幅' if m.group(2) == 'Augment' else '珠寶') + '插槽（隱藏）', s)
+    s = re.sub(r'\+(\d+) to Level of (.+?) Skills', lambda m: m.group(2).strip() + '技能等級 +' + m.group(1), s.replace('[Random Curse]', '隨機詛咒'))
+    s = s.replace('MartialWeapon', '武器').replace('[Random Curse]', '隨機詛咒').replace('(Hidden)', '（隱藏）')
     s = re.sub(r'\b(Expedition|Breach|Ritual|Delirium|Abyss) Precursor Tablet\b', lambda m: _TAB[m.group(1)] + '先驅石板', s)
     return s
 

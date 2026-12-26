@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 9
+PARSER_VER = 10
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -174,7 +174,9 @@ def parse_mark(soup):
                 if tr.find_parent('thead'): continue
                 r = [zh.cell(zh.line(clean(c.get_text(' ')))) for c in tr.find_all(['td', 'th'])]
                 if any(r): rows.append(r)
-            if rows: out.append({'k': 'table', 'h': head, 'r': rows})
+            cells = [c for r in rows for c in r if c]
+            cjk = sum(1 for c in cells if re.search(r'[\u4e00-\u9fff]', c))
+            if rows and cells and cjk * 2 >= len(cells): out.append({'k': 'table', 'h': head, 'r': rows})
             continue
         if el.name in ('h2', 'h3', 'h4', 'h5', 'h6') and not clean(el.get_text('')):
             if out and out[-1]['k'] != 'hr': out.append({'k': 'hr', 'x': ''})
@@ -226,7 +228,19 @@ def parse_page(html):
                 if rows:
                     sec['head'] = head
                     sec['rows'] = rows
+        if 'items' not in sec and 'rows' not in sec:
+            # 沒有物品卡、也沒有表格的區塊（例如城堡統計）：逐行收中文內容
+            lines = [clean(d.get_text(' ')) for d in body.find_all('div', recursive=False)]
+            lines = [t for t in lines if t and re.search(r'[\u4e00-\u9fff]', t)]
+            m = [re.match(r'^(.+?)[:：]\s*([\d,]+) Castles, ([\d,]+) Power, ([\d,]+) Commanders', t) for t in lines]
+            if lines and all(m):
+                sec['head'] = ['陣營', '城堡', '戰力', '指揮官']
+                sec['rows'] = [list(x.groups()) for x in m]
+            elif lines:
+                sec['head'] = ['說明']
+                sec['rows'] = [[zh.line(t)] for t in lines]
         if 'items' in sec or 'rows' in sec:
+            if sec['name'] == 'Castles': sec['name'] = '城堡'
             page['sections'].append(sec)
     return page
 
@@ -358,6 +372,14 @@ def main():
                     c += 1
                     nz = [x for x in r if x]
                     search.append([pid, si, nz[0] if nz else '', '', '｜'.join(nz[1:]), ri])
+            for pi, pt in enumerate(newp.get('parts', [])):
+                hd = pt.get('title', '')
+                for mi, m in enumerate(pt.get('mark', [])):
+                    k = m.get('k')
+                    if k == 'h1': continue
+                    if k in ('h2', 'h3'): hd = m['x']; continue
+                    if k in ('h4', 'h5', 'hr', 'table') or not m.get('x'): continue
+                    search.append([pid, -1, hd, '', m['x'], pi * 1000 + mi])
             counts[pid] = c
 
     if new_changes:
