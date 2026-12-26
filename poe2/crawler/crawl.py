@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 23
+PARSER_VER = 24
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -249,9 +249,14 @@ SMALL = [(re.compile(r'\s+_\w*_?\s+[\d\-]+(?=\s+—)'), ''), (re.compile(r'\s+_\
          (re.compile(r'(?<![A-Za-z_])A(\d)(?![\d_])'), r'第 \1 章'), (re.compile(r'[（(]v\.?(\d[\d.]*)[）)]'), r'（\1 版）'), (re.compile(r'(?<![A-Za-z])x%'), '#%'), (re.compile(r'(?<=[\d\u4e00-\u9fff])\s+[a-z]{1,3}$'), ''), (re.compile(r'能力 A'), '能力甲'), (re.compile(r'能力 B'), '能力乙'), (re.compile(r'[:：]\s*[a-z]{1,3}(?:\s+[a-z]{1,3})*$'), '\x00')]
 
 def small_fix(x):
-    """短英文殘留：數量 x5→×5、地圖階級 T16→16 階、語音代碼、[X] 參數、縮寫換中文"""
-    if not isinstance(x, str) or not re.search(r'[A-Za-z_]', x) or not CJK.search(x): return x
-    for p, r in SMALL: x = p.sub(r, x)
+    """短英文殘留：數量 x5→×5、地圖階級 T16→16 階、語音代碼、[X] 參數、縮寫換中文；落單括號拿掉"""
+    if not isinstance(x, str) or not CJK.search(x): return x
+    if re.search(r'[A-Za-z_]', x):
+        for p, r in SMALL: x = p.sub(r, x)
+    if '[' in x or ']' in x:
+        x = re.sub(r'\[\s*\|', '', x)
+        if x.count('[') != x.count(']'): x = x.replace('[', '').replace(']', '')
+        x = x.replace('。.', '。')
     return '' if '\x00' in x else x
 
 def zh_text(x):
