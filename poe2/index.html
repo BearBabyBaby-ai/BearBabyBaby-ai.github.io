@@ -48,7 +48,8 @@ table.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:18
 .t th,.t td{text-align:center;vertical-align:middle;padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.35);font-size:15.5px;line-height:1.6}
 .t thead th{background:#cdeee2;color:#0f5f52;font-size:14.5px;border-bottom:2px solid rgba(18,131,111,.35);white-space:nowrap}
 .t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
-.t tbody th,.t tbody td{color:#fff}
+.t tbody th{color:#fff}
+.t tbody td{color:#4a2f1d}
 .t tbody tr.ck{cursor:pointer}
 .nm{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .nm img{width:78px;height:78px;object-fit:contain;flex:none}
@@ -58,7 +59,7 @@ table.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:18
 .row2{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
 .row2>section{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:10px}
 .dead{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.dead div{padding:9px 0;border-radius:14px;text-align:center;color:#fff;font-size:15px}
+.dead div{padding:9px 0;border-radius:14px;text-align:center;font-size:15px;background:#f6f1e6;color:#8a4a2a;border:1.5px solid rgba(207,111,63,.35)}
 .menu{display:none}
 .tabsel{display:none}
 .icards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
@@ -84,6 +85,9 @@ table.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:18
 .olr .no{flex:0 0 24px;height:24px;border-radius:12px;background:var(--cl);color:var(--c);display:inline-flex;align-items:center;justify-content:center;font-size:13px;margin-top:3px}
 .mkp{padding:4px 0}
 .icards.one{grid-template-columns:1fr}
+.anns{display:flex;flex-direction:column;gap:14px}
+.ann .annh{display:flex;align-items:center;gap:10px;font-size:17px;color:var(--c);padding:0 4px 8px}
+.ann .lst{border-left-width:5px}
 .mkhr{height:0;border-top:1px solid rgba(47,174,151,.30);margin:10px 0}
 .mkp+.mkl,.mkl+.mkp,.mkp+.kvl,.kvl+.mkp{margin-top:6px}
 .mkt{overflow-x:auto;margin:8px 0}
@@ -129,13 +133,14 @@ table.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:18
  .icards{grid-template-columns:1fr}
  .tiles{grid-template-columns:repeat(2,1fr)}
  .cards{display:flex;flex-direction:column;gap:12px}
- .card{border-radius:22px;overflow:hidden;color:#fff;box-shadow:0 10px 26px rgba(90,130,110,.16)}
- .card .ch{padding:14px 10px 4px;text-align:center;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+ .card{border-radius:22px;overflow:hidden;color:#4a2f1d;background:var(--cl);border:1.5px solid rgba(150,115,80,.15);box-shadow:0 8px 20px rgba(90,130,110,.12)}
+ .card .ch{background:var(--c);color:#fff}
+ .card .ch{padding:12px 10px;text-align:center;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
  .card .ch img{width:78px;height:78px;object-fit:contain}
  .kg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .kv{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 12px;text-align:center;font-size:14.5px;line-height:1.6}
- .kv span:first-child{font-size:12.5px;color:rgba(255,255,255,.8)}
- .kv.full{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.25);padding-bottom:12px}
+ .kv span:first-child{font-size:12.5px;color:var(--c)}
+ .kv.full{grid-column:1/-1;border-top:1px dashed rgba(150,115,80,.25);padding-bottom:12px}
  .menu{display:flex;flex-direction:column;gap:14px;padding:16px 14px}
  .menu .gi{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  .menu .sl{height:38px}
@@ -165,6 +170,7 @@ table.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:18
 (function(){
 var BASE='data/';
 var PALETTE=['#3bb8a0','#e8995a','#a48ae6','#8fb45a','#b0855c','#cf6f3f','#d2a64c','#5aa86a','#9aa7b0'];
+function lt(c,i){return lighten(c,i%2?.8:.88)}
 function shade(h,i){if(i%2===0)return h;var r=[1,3,5].map(function(k){return Math.floor(parseInt(h.slice(k,k+2),16)*.9)});return'#'+r.map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function $(id){return document.getElementById(id)}
@@ -250,8 +256,8 @@ function rowsBlock(head,rows,color){if(!head.some(function(h){return /代碼|指
  var hd=[];for(var k=0;k<n;k++)hd.push(head[k]||'');
  var th=hd.map(function(x){return'<th scope="col">'+esc(x)+'</th>'}).join('');
  var tr='',cards='';
- rows.forEach(function(r,i){var c=shade(color,i);tr+='<tr>'+hd.map(function(_,k){var v=esc(r[k]||'—');return k===0?'<th scope="row" style="background:'+c+'">'+v+'</th>':'<td style="background:'+c+'">'+v+'</td>'}).join('')+'</tr>';
-  cards+='<article class="card" style="background:'+c+'"><div class="ch">'+esc(r[0]||'—')+'</div><div class="kg">'+hd.slice(1).map(function(h,k){return'<div class="kv full"><span>'+esc(h||'內容')+'</span><span>'+esc(r[k+1]||'—')+'</span></div>'}).join('')+'</div></article>'});
+ rows.forEach(function(r,i){var c=shade(color,i),l=lt(color,i);tr+='<tr>'+hd.map(function(_,k){var v=esc(r[k]||'—');return k===0?'<th scope="row" style="background:'+c+'">'+v+'</th>':'<td style="background:'+l+'">'+v+'</td>'}).join('')+'</tr>';
+  cards+='<article class="card" style="--c:'+c+';--cl:'+lighten(color,.88)+'"><div class="ch">'+esc(r[0]||'—')+'</div><div class="kg">'+hd.slice(1).map(function(h,k){return'<div class="kv full"><span>'+esc(h||'內容')+'</span><span>'+esc(r[k+1]||'—')+'</span></div>'}).join('')+'</div></article>'});
  return'<div class="tw hasc"><table class="t">'+(head.length?'<thead><tr>'+th+'</tr></thead>':'')+'<tbody>'+tr+'</tbody></table></div><div class="cards">'+cards+'</div>'}
 function markHTML(mark,title,idx){
  var gs=[],g=null;
@@ -316,17 +322,20 @@ function viewGuide(){var G=GUIDE,h='<div class="crumb">終局 ／ 入門攻略</
  h+='<h3>進入終局步驟</h3>'+numList(G.steps,PALETTE[0]);
  h+='<div class="intro"><p>'+esc(G.fort)+'</p></div>';
  var tiers=[];for(var n=1;n<=16;n++)tiers.push([String(n),String(64+n)]);
- h+='<div class="row2"><section><h3>換界石階級</h3>'+rowsBlock(['階級','區域等級'],tiers,PALETTE[6])+'</section><section>'+kvCard('換界石規則',G.rules,PALETTE[1])+kvCard('死亡與復活',G.death,PALETTE[4])+'<h3>死一次就失去的地圖</h3><div class="dead">'+G.dead.map(function(d,i){return'<div style="background:'+shade(PALETTE[5],i)+'">'+esc(d)+'</div>'}).join('')+'</div></section></div>';
+ h+='<div class="row2"><section><h3>換界石階級</h3>'+rowsBlock(['階級','區域等級'],tiers,PALETTE[6])+'</section><section>'+kvCard('換界石規則',G.rules,PALETTE[1])+kvCard('死亡與復活',G.death,PALETTE[4])+'<h3>死一次就失去的地圖</h3><div class="dead">'+G.dead.map(function(d,i){return'<div>'+esc(d)+'</div>'}).join('')+'</div></section></div>';
  h+='<div class="row2"><section>'+kvCard('輿圖天賦',G.atlas,PALETTE[2])+'</section><section>'+kvCard('傳奇雙手劍「誠」',G.sword,PALETTE[3])+'</section></div>';
  h+='<h3>新手常犯的錯</h3>'+numList(G.mistakes.map(function(m){return[m]}),PALETTE[8]);
  setMain(h)}
 
 /* ---------- 版本追蹤 ---------- */
 function changesBlock(ch){var K={'新增':PALETTE[0],'修改':PALETTE[1],'移除':PALETTE[5],'新版本':PALETTE[2]},cnt={},rows='',cards='';
- ch.forEach(function(c){var col=K[c.k]||PALETTE[8];cnt[c.k]=(cnt[c.k]||0)+1;var bg=shade(col,cnt[c.k]-1),cat=c.p+(c.s?'｜'+c.s:'');
-  rows+='<tr><th scope="row" style="background:'+bg+'">'+esc(c.d)+'</th><td style="background:'+bg+'">'+esc(c.k)+'</td><td style="background:'+bg+'">'+esc(cat)+'</td><td style="background:'+bg+'">'+esc(c.n)+'</td></tr>';
-  cards+='<article class="card" style="background:'+bg+'"><div class="ch">'+esc(c.n)+'</div><div class="kg"><div class="kv"><span>日期</span><span>'+esc(c.d)+'</span></div><div class="kv"><span>變動</span><span>'+esc(c.k)+'</span></div><div class="kv full"><span>分類</span><span>'+esc(cat)+'</span></div></div></article>'});
+ ch.forEach(function(c){var col=K[c.k]||PALETTE[8];cnt[c.k]=(cnt[c.k]||0)+1;var bg=shade(col,cnt[c.k]-1),lb=lt(col,cnt[c.k]-1),cat=c.p+(c.s?'｜'+c.s:'');
+  rows+='<tr><th scope="row" style="background:'+bg+'">'+esc(c.d)+'</th><td style="background:'+lb+'">'+esc(c.k)+'</td><td style="background:'+lb+'">'+esc(cat)+'</td><td style="background:'+lb+'">'+esc(c.n)+'</td></tr>';
+  cards+='<article class="card" style="--c:'+bg+';--cl:'+lighten(col,.88)+'"><div class="ch">'+esc(c.n)+'</div><div class="kg"><div class="kv"><span>日期</span><span>'+esc(c.d)+'</span></div><div class="kv"><span>變動</span><span>'+esc(c.k)+'</span></div><div class="kv full"><span>分類</span><span>'+esc(cat)+'</span></div></div></article>'});
  return'<div class="tw hasc"><table class="t"><thead><tr><th scope="col">日期</th><th scope="col">變動</th><th scope="col">分類</th><th scope="col">項目</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="cards">'+cards+'</div>'}
+function annHTML(secs){return'<div class="anns">'+secs.map(function(s,si){var col=PALETTE[si%PALETTE.length],st='style="--c:'+col+';--cl:'+lighten(col,.86)+'"';
+  var short=s.rows.length>=3&&s.rows.every(function(x){return x.length<=12&&!/[。，：:]/.test(x)});
+  return'<section class="ann" '+st+'><div class="annh">'+esc(s.name)+'<span class="icb">'+s.rows.length+' 項</span></div>'+(short?'<div class="chips" style="padding:12px 16px">'+s.rows.map(function(x){return'<span class="chip">'+esc(x)+'</span>'}).join('')+'</div>':'<div class="lst">'+s.rows.map(function(x){return'<div class="li">'+esc(x)+'</div>'}).join('')+'</div>')+'</section>'}).join('')+'</div>'}
 function viewVersion(ver){ver=ver||SITE.versions[0];
  var h='<div class="crumb">版本更新</div><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px"><div style="display:flex;align-items:center;gap:10px"><h2>版本</h2><div style="width:200px">'+verSelect('vs2')+'</div></div><span class="chip">每日 06:00 自動比對｜上次比對 '+esc(SITE.checked)+'</span></div><div id="vbody"><div class="hint">讀取中…</div></div>';
  setMain(h);var sel=$('vs2');sel.style.marginTop='0';sel.value=ver;sel.onchange=function(){go({v:'version',ver:sel.value})};
@@ -334,8 +343,7 @@ function viewVersion(ver){ver=ver||SITE.versions[0];
  Promise.all([getJSON('v/'+ver+'.json'),CHANGES?Promise.resolve(CHANGES):getJSON('changes.json').catch(function(){return[]})]).then(function(r){var V=r[0];CHANGES=r[1];if(CUR.v!=='version')return;
   var secs=[],cur=null;(V.mark||[]).forEach(function(m){if(m.k==='h1')return;if(m.k==='h2'||m.k==='h3'){cur={name:m.x,rows:[]};secs.push(cur)}else{if(!cur){cur={name:'公告',rows:[]};secs.push(cur)}cur.rows.push(m.x)}});
   var b='<h3>'+esc(V.title)+'</h3>';
-  var rows='',cards='',ci=0;secs.forEach(function(s,si){var col=PALETTE[si%PALETTE.length];s.rows.forEach(function(x,i){var c=shade(col,i);rows+='<tr><th scope="row" style="background:'+c+'">'+esc(s.name)+'</th><td style="background:'+c+'">'+esc(x)+'</td></tr>';cards+='<article class="card" style="background:'+c+'"><div class="ch">'+esc(s.name)+'</div><div class="kg"><div class="kv full"><span>內容</span><span>'+esc(x)+'</span></div></div></article>'})});
-  b+=rows?'<div class="tw hasc"><table class="t"><thead><tr><th scope="col" style="width:20%">分段</th><th scope="col">內容</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="cards">'+cards+'</div>':'<div class="hint">這個版本沒有公告內容</div>';
+  b+=secs.length?annHTML(secs):'<div class="hint">這個版本沒有公告內容</div>';
   var ch=(CHANGES||[]).slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
   b+='<h3>資料變動</h3>';
   if(!ch.length)b+='<div class="hint">目前沒有資料變動</div>';
@@ -408,8 +416,8 @@ function viewSearch(q,pick){$('q').value=q;setMain('<div class="crumb">查詢</d
    groups[key].rows.push(r)});
   if(pick==null){
    var rows='';order.forEach(function(k,i){var g=groups[k],c=PALETTE[i%PALETTE.length];
-    rows+='<tr class="ck" data-k="'+esc(k)+'"><th scope="row" style="background:'+c+'">'+esc(g.label)+'</th><td style="background:'+c+'">'+g.rows.length+'</td></tr>'});
-   rows+='<tr class="ck" data-k="*"><th scope="row" style="background:#9aa7b0">全部</th><td style="background:#9aa7b0">'+res.length+'</td></tr>';
+    rows+='<tr class="ck" data-k="'+esc(k)+'"><th scope="row" style="background:'+c+'">'+esc(g.label)+'</th><td style="background:'+lt(c,0)+'">'+g.rows.length+'</td></tr>'});
+   rows+='<tr class="ck" data-k="*"><th scope="row" style="background:#9aa7b0">全部</th><td style="background:'+lt('#9aa7b0',0)+'">'+res.length+'</td></tr>';
    $('main').innerHTML=h+'<div class="tw"><table class="t"><thead><tr><th scope="col" style="width:70%">查詢分類</th><th scope="col">筆數</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
    $('main').querySelectorAll('tr.ck').forEach(function(tr){tr.onclick=function(){go({v:'search',q:q,pick:tr.dataset.k})}});
    return}
@@ -418,7 +426,7 @@ function viewSearch(q,pick){$('q').value=q;setMain('<div class="crumb">查詢</d
   Promise.all(keys.map(function(k){var g=groups[k];return g&&!g.isV&&g.si!==-1?loadPage(g.pid):Promise.resolve()})).then(function(){if(CUR.v!=='search'||CUR.q!==q||CUR.pick!==pick)return;
    var b=h;keys.forEach(function(k){var g=groups[k];if(!g)return;var col=PALETTE[order.indexOf(k)%PALETTE.length];
     b+='<h3>'+esc(g.label)+'｜'+g.rows.length+' 筆</h3>';
-    if(g.isV){b+=rowsBlock(['分段','內容'],g.rows.map(function(r){return[r[2]||'公告',r[4]]}),col);return}
+    if(g.isV){var vs=[],vm={};g.rows.forEach(function(r){var n=r[2]||'公告';if(!vm[n]){vm[n]={name:n,rows:[]};vs.push(vm[n])}vm[n].rows.push(r[4])});b+=annHTML(vs);return}
     if(g.si===-1){b+='<div class="lst" style="--c:'+col+';--cl:'+lighten(col,.85)+'">'+g.rows.map(function(r){return'<div class="li"><span class="ln">'+esc(r[2])+'</span><span class="ld">'+esc(r[4])+'</span></div>'}).join('')+'</div>';return}
     var sec=PAGES[g.pid].sections[g.si],idx=g.rows.map(function(r){return r[5]});
     if(sec.items)b+=itemsBlock(idx.map(function(i){return sec.items[i]}).filter(Boolean),col,/uniq/.test(g.pid)?'詞綴':'說明',sec.name);
