@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 15
+PARSER_VER = 16
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -211,14 +211,15 @@ DNT = re.compile(r'\[DNT')
 CJK = re.compile(r'[\u4e00-\u9fff]')
 
 ENG = re.compile(r'[A-Za-z]{4,}')
-WRAP_END = re.compile(r'[，、；於的在與及至為將對從以把被]$')
+WRAP_END = re.compile(r'(?:[，、；於的在與及至為將對從以把被得其]|使你|讓你)$')
 WRAP_START = re.compile(r'^[內的，、；]')
 
 def join_wrapped(ls):
     """原站同一句被換行拆開的接回一行"""
     out = []
     for x in ls:
-        if out and (WRAP_END.search(out[-1]) or WRAP_START.match(x)):
+        if x in out and not x.startswith('•'): continue
+        if out and not x.startswith('•') and (WRAP_END.search(out[-1]) or WRAP_START.match(x)):
             out[-1] = out[-1] + x
         else:
             out.append(x)
