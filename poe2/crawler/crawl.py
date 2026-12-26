@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 12
+PARSER_VER = 13
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -204,6 +204,28 @@ def parse_mark(soup):
         out.append({'k': k, 'x': zh.line(t)})
     return out
 
+DNT = re.compile(r'\[DNT')
+CJK = re.compile(r'[\u4e00-\u9fff]')
+
+def scrub(page):
+    """移除原站未上線的佔位資料（[DNT] 開頭）"""
+    page['mark'] = [m for m in page['mark'] if not DNT.search(m.get('x', ''))]
+    for sec in page['sections']:
+        if 'items' in sec:
+            keep = []
+            for it in sec['items']:
+                if DNT.search(it.get('n', '')): continue
+                ls = it.get('l', [])
+                nl = [x for x in ls if not DNT.search(x)]
+                if ls and not nl and (not it.get('i') or not CJK.search(it.get('n', ''))): continue
+                if len(nl) != len(ls): it['l'] = nl
+                keep.append(it)
+            sec['items'] = keep
+        if 'rows' in sec:
+            sec['rows'] = [r for r in sec['rows'] if not any(DNT.search(str(c)) for c in r)]
+    page['sections'] = [s for s in page['sections'] if s.get('items') or s.get('rows')]
+    return page
+
 def parse_page(html):
     soup = BeautifulSoup(html, 'html.parser')
     title = clean(soup.title.get_text('')) if soup.title else ''
@@ -297,7 +319,7 @@ def main():
             time.sleep(1.2)
             log('抓取', slug)
             html = fetch(slug)
-            cache[slug] = parse_page(html) if html else None
+            cache[slug] = scrub(parse_page(html)) if html else None
         return cache[slug]
 
     # 版本公告
