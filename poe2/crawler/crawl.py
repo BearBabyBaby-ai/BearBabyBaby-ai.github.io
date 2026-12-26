@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 14
+PARSER_VER = 15
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -210,6 +210,20 @@ def parse_mark(soup):
 DNT = re.compile(r'\[DNT')
 CJK = re.compile(r'[\u4e00-\u9fff]')
 
+ENG = re.compile(r'[A-Za-z]{4,}')
+WRAP_END = re.compile(r'[，、；於的在與及至為將對從以把被]$')
+WRAP_START = re.compile(r'^[內的，、；]')
+
+def join_wrapped(ls):
+    """原站同一句被換行拆開的接回一行"""
+    out = []
+    for x in ls:
+        if out and (WRAP_END.search(out[-1]) or WRAP_START.match(x)):
+            out[-1] = out[-1] + x
+        else:
+            out.append(x)
+    return out
+
 def scrub(page):
     """移除原站未上線的佔位資料（[DNT] 開頭）"""
     page['mark'] = [m for m in page['mark'] if not DNT.search(m.get('x', ''))]
@@ -219,7 +233,8 @@ def scrub(page):
             for it in sec['items']:
                 if DNT.search(it.get('n', '')): continue
                 ls = it.get('l', [])
-                nl = [x for x in ls if not DNT.search(x)]
+                nl = [x for x in ls if not DNT.search(x) and not (ENG.search(x) and not CJK.search(x))]
+                nl = join_wrapped(nl)
                 if ls and not nl and (not it.get('i') or not CJK.search(it.get('n', ''))): continue
                 if len(nl) != len(ls): it['l'] = nl
                 keep.append(it)
