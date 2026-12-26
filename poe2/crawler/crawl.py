@@ -246,7 +246,7 @@ SMALL = [(re.compile(r'\s+_\w*_?\s+[\d\-]+(?=\s+—)'), ''), (re.compile(r'\s+_\
          (re.compile(r'(?<![A-Za-z])T(\d{1,2})(?!\d)'), r'\1 階'), (re.compile(r'\[X\]'), '[編號]'),
          (re.compile(r'\s+X\s*(?=[。，])'), ''), (re.compile(r'(?<![A-Za-z])ES\s*盾牌'), '能量護盾盾牌'),
          (re.compile(r'(?<![A-Za-z])HP(?![A-Za-z])'), '生命值'), (re.compile(r'(?<=[\u4e00-\u9fff\d%])\s+or\s+(?=[+\-\d\u4e00-\u9fff])'), ' 或 '),
-         (re.compile(r'(?<![A-Za-z_])A(\d)(?![\d_])'), r'第 \1 章'), (re.compile(r'能力 A'), '能力甲'), (re.compile(r'能力 B'), '能力乙'), (re.compile(r'[:：]\s*[a-z]{1,3}(?:\s+[a-z]{1,3})*$'), '\x00')]
+         (re.compile(r'(?<![A-Za-z_])A(\d)(?![\d_])'), r'第 \1 章'), (re.compile(r'[（(]v\.?(\d[\d.]*)[）)]'), r'（\1 版）'), (re.compile(r'(?<![A-Za-z])x%'), '#%'), (re.compile(r'(?<=[\d\u4e00-\u9fff])\s+[a-z]{1,3}$'), ''), (re.compile(r'能力 A'), '能力甲'), (re.compile(r'能力 B'), '能力乙'), (re.compile(r'[:：]\s*[a-z]{1,3}(?:\s+[a-z]{1,3})*$'), '\x00')]
 
 def small_fix(x):
     """短英文殘留：數量 x5→×5、地圖階級 T16→16 階、語音代碼、[X] 參數、縮寫換中文"""
@@ -260,7 +260,7 @@ def zh_text(x):
     if isinstance(x, str) and ('{' in x or '}' in x):
         x = MARKUP.sub(' ', x).replace('{', '').replace('}', '')
         x = re.sub(r'[ \t]{2,}', ' ', x).strip()
-    if not isinstance(x, str) or not ENG3.search(x): return x
+    if not isinstance(x, str) or not ENG3.search(x): return small_fix(x)
     t = ACT.sub(lambda m: '第 %s 章' % m.group(1), x)
     t = LEVEL.sub(lambda m: '等級 %s' % m.group(1), t)
     t = ILV.sub(lambda m: '物品等級 %s' % m.group(1), t)
