@@ -171,7 +171,7 @@ table.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:18
 (function(){
 var BASE='data/';
 var PALETTE=['#3bb8a0','#e8995a','#a48ae6','#8fb45a','#b0855c','#cf6f3f','#d2a64c','#5aa86a','#9aa7b0'];
-function lt(c,i){return lighten(c,i%2?.8:.88)}
+function lt(c,i){return lighten(c,i%2?.66:.76)}
 function shade(h,i){if(i%2===0)return h;var r=[1,3,5].map(function(k){return Math.floor(parseInt(h.slice(k,k+2),16)*.9)});return'#'+r.map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function $(id){return document.getElementById(id)}
@@ -258,7 +258,7 @@ function rowsBlock(head,rows,color){if(!head.some(function(h){return /代碼|指
  var th=hd.map(function(x){return'<th scope="col">'+esc(x)+'</th>'}).join('');
  var tr='',cards='';
  rows.forEach(function(r,i){var c=shade(color,i),l=lt(color,i);tr+='<tr>'+hd.map(function(_,k){var v=esc(r[k]||'—');return k===0?'<th scope="row" style="background:'+c+'">'+v+'</th>':'<td style="background:'+l+'">'+v+'</td>'}).join('')+'</tr>';
-  cards+='<article class="card" style="--c:'+c+';--cl:'+lighten(color,.88)+'"><div class="ch">'+esc(r[0]||'—')+'</div><div class="kg">'+hd.slice(1).map(function(h,k){return'<div class="kv full"><span>'+esc(h||'內容')+'</span><span>'+esc(r[k+1]||'—')+'</span></div>'}).join('')+'</div></article>'});
+  cards+='<article class="card" style="--c:'+c+';--cl:'+lighten(color,.78)+'"><div class="ch">'+esc(r[0]||'—')+'</div><div class="kg">'+hd.slice(1).map(function(h,k){return'<div class="kv full"><span>'+esc(h||'內容')+'</span><span>'+esc(r[k+1]||'—')+'</span></div>'}).join('')+'</div></article>'});
  return'<div class="tw hasc"><table class="t">'+(head.length?'<thead><tr>'+th+'</tr></thead>':'')+'<tbody>'+tr+'</tbody></table></div><div class="cards">'+cards+'</div>'}
 function markHTML(mark,title,idx){
  var gs=[],g=null;
@@ -332,7 +332,7 @@ function viewGuide(){var G=GUIDE,h='<div class="crumb">終局 ／ 入門攻略</
 function changesBlock(ch){var K={'新增':PALETTE[0],'修改':PALETTE[1],'移除':PALETTE[5],'新版本':PALETTE[2]},cnt={},rows='',cards='';
  ch.forEach(function(c){var col=K[c.k]||PALETTE[8];cnt[c.k]=(cnt[c.k]||0)+1;var bg=shade(col,cnt[c.k]-1),lb=lt(col,cnt[c.k]-1),cat=c.p+(c.s?'｜'+c.s:'');
   rows+='<tr><th scope="row" style="background:'+bg+'">'+esc(c.d)+'</th><td style="background:'+lb+'">'+esc(c.k)+'</td><td style="background:'+lb+'">'+esc(cat)+'</td><td style="background:'+lb+'">'+esc(c.n)+'</td></tr>';
-  cards+='<article class="card" style="--c:'+bg+';--cl:'+lighten(col,.88)+'"><div class="ch">'+esc(c.n)+'</div><div class="kg"><div class="kv"><span>日期</span><span>'+esc(c.d)+'</span></div><div class="kv"><span>變動</span><span>'+esc(c.k)+'</span></div><div class="kv full"><span>分類</span><span>'+esc(cat)+'</span></div></div></article>'});
+  cards+='<article class="card" style="--c:'+bg+';--cl:'+lighten(col,.78)+'"><div class="ch">'+esc(c.n)+'</div><div class="kg"><div class="kv"><span>日期</span><span>'+esc(c.d)+'</span></div><div class="kv"><span>變動</span><span>'+esc(c.k)+'</span></div><div class="kv full"><span>分類</span><span>'+esc(cat)+'</span></div></div></article>'});
  return'<div class="tw hasc"><table class="t"><thead><tr><th scope="col">日期</th><th scope="col">變動</th><th scope="col">分類</th><th scope="col">項目</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="cards">'+cards+'</div>'}
 function annHTML(secs){return'<div class="anns">'+secs.map(function(s,si){var col=PALETTE[si%PALETTE.length],st='style="--c:'+col+';--cl:'+lighten(col,.86)+'"';
   var short=s.rows.length>=3&&s.rows.every(function(x){return x.length<=12&&!/[。，：:]/.test(x)});
