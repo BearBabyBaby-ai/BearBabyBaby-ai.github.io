@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 11
+PARSER_VER = 12
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -124,7 +124,7 @@ def parse_figs(figs):
         out.append(it)
     return out
 
-def asc_sections(asc, cls_slug):
+def asc_sections(asc, cls_slug, get=None):
     """從昇華試煉頁取出某基礎職業的昇華職業與各自的昇華天賦"""
     if not asc: return []
     names, items = [], []
@@ -136,6 +136,13 @@ def asc_sections(asc, cls_slug):
     out = [{'name': '昇華職業', 'items': items}]
     for n in names:
         ps = [it for s in asc['sections'] for it in s.get('items', []) if any(re.match(r'^昇華\s*[:：]\s*' + re.escape(n) + r'$', x) for x in it.get('l', []))]
+        if not ps and get:
+            # 昇華試煉頁沒有列出的昇華職業（例如深淵妖巫），改讀它自己的頁面
+            it = next((x for x in items if x['n'] == n), None)
+            pg = get(it['u']) if it and it.get('u') else None
+            for sec in (pg or {}).get('sections', []):
+                if '昇華試煉' in sec['name'] and sec.get('items'):
+                    ps = sec['items']; break
         if ps: out.append({'name': n + ' 昇華天賦', 'items': ps})
     return out
 
@@ -356,7 +363,7 @@ def main():
             else:
                 flat = {'sections': [dict(s, name=(pt['title'] + '｜' + s['name']) if len(parts) > 1 and not s['name'].startswith(pt['title']) else s['name']) for pt in parts for s in pt['sections']]}
                 if pid.startswith('cls-'):
-                    flat['sections'] = asc_sections(get('Ascendancy_class'), item['slugs'][0]) + flat['sections']
+                    flat['sections'] = asc_sections(get('Ascendancy_class'), item['slugs'][0], get) + flat['sections']
                 n_new = sum(len(s.get('items', [])) + len(s.get('rows', [])) for s in flat['sections'])
                 n_old = sum(len(s.get('items', [])) + len(s.get('rows', [])) for s in (old or {}).get('sections', []))
                 if old and n_new < n_old * 0.5:
