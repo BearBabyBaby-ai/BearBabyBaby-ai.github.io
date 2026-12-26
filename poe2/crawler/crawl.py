@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 4
+PARSER_VER = 5
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -89,15 +89,31 @@ def parse_card(d):
     if lines: it['l'] = lines
     return it if it.get('n') else None
 
+def own_text(cell):
+    # 儲存格自己的文字（站上 HTML 標籤沒關好時，不要把後面整列吃進來）
+    parts = []
+    for t in cell.find_all(string=True):
+        p, skip = t.parent, False
+        while p is not None and p is not cell:
+            if p.name == 'table':  # 格子裡另一張表：照收
+                skip = False; break
+            if p.name in ('tr', 'td', 'th', 'thead', 'tbody', 'script', 'style'):
+                skip = True
+            p = p.parent
+        if not skip: parts.append(str(t))
+    return clean(' '.join(parts))
+
 def parse_table(tb):
-    th_ = tb.find('thead', recursive=False)
-    tr0 = th_.find('tr') if th_ else None
-    head = [zh.name(clean(th.get_text(' '))) for th in tr0.find_all(['th', 'td'], recursive=False)] if tr0 else []
-    rows = []
-    bodies = tb.find_all('tbody', recursive=False) or [tb]
-    trs = [tr for b in bodies for tr in b.find_all('tr', recursive=False)]
-    for tr in trs:
-        cells = [zh.cell(clean(td.get_text(' '))) for td in tr.find_all(['td', 'th'], recursive=False)]
+    head, rows = [], []
+    for tr in tb.find_all('tr'):
+        if tr.find_parent('table') is not tb: continue
+        cs = [c for c in tr.find_all(['td', 'th']) if c.find_parent('tr') is tr]
+        if not cs: continue
+        if not head and not rows and all(c.name == 'th' for c in cs):
+            head = [zh.name(own_text(c)) for c in cs]
+            continue
+        if not any(c.name == 'td' for c in cs): continue
+        cells = [zh.cell(own_text(c)) for c in cs]
         if any(cells) and cells != head: rows.append(cells)
     # 拿掉整欄都是空的欄位（例如只有圖示的欄）
     n = max([len(head)] + [len(r) for r in rows]) if rows else 0
@@ -216,7 +232,7 @@ def main():
                 vnames.append(v)
                 if had_versions:
                     new_changes.append({'k': '新版本', 'p': '版本更新', 's': '', 'n': p['title']})
-            elif old and old.get('mark') != p['mark']:
+            elif old and old.get('mark') != p['mark'] and same_parser:
                 new_changes.append({'k': '修改', 'p': '版本更新', 's': '', 'n': p['title']})
     def vkey(v):
         m = re.match(r'(\d+)\.(\d+)\.(\d+)([A-Za-z]*)', v['v'])
