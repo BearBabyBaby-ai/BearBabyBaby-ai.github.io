@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 5
+PARSER_VER = 6
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -103,6 +103,40 @@ def own_text(cell):
         if not skip: parts.append(str(t))
     return clean(' '.join(parts))
 
+def parse_figs(figs):
+    # 昇華試煉：一格是「基礎職業＋各昇華職業」，第一個是基礎職業
+    out, base, bslug = [], '', ''
+    for i, f in enumerate(figs):
+        a = f.select_one('figcaption a') or f.select_one('a')
+        img = f.select_one('img')
+        n = clean(a.get_text('')) if a else clean(f.get_text(''))
+        u = slug_of(a.get('href')) if a else ''
+        if not n: continue
+        if i == 0:
+            base, bslug = n, u
+            it = {'n': n, 'l': ['基礎職業'], 'b': u}
+        else:
+            it = {'n': n, 'l': ['昇華職業：' + base], 'b': bslug}
+        if u: it['u'] = u
+        if img and img.get('src'): it['i'] = img['src']
+        out.append(it)
+    return out
+
+def asc_sections(asc, cls_slug):
+    """從昇華試煉頁取出某基礎職業的昇華職業與各自的昇華天賦"""
+    if not asc: return []
+    names, items = [], []
+    for s in asc['sections']:
+        for it in s.get('items', []):
+            if it.get('b') == cls_slug and it.get('l') and it['l'][0].startswith('昇華職業'):
+                items.append(it); names.append(it['n'])
+    if not items: return []
+    out = [{'name': '昇華職業', 'items': items}]
+    for n in names:
+        ps = [it for s in asc['sections'] for it in s.get('items', []) if any(re.match(r'^昇華\s*[:：]\s*' + re.escape(n) + r'$', x) for x in it.get('l', []))]
+        if ps: out.append({'name': n + ' 昇華天賦', 'items': ps})
+    return out
+
 def parse_table(tb):
     head, rows = [], []
     for tr in tb.find_all('tr'):
@@ -151,7 +185,14 @@ def parse_page(html):
         cards = body.select('div.d-flex.border-top')
         sec = {'name': name}
         if cards:
-            items = [x for x in (parse_card(c) for c in cards) if x]
+            items = []
+            for c in cards:
+                figs = c.select('figure')
+                if len(figs) > 1:
+                    items += parse_figs(figs)
+                else:
+                    x = parse_card(c)
+                    if x: items.append(x)
             if items: sec['items'] = items
         else:
             tables = body.find_all('table')
@@ -270,6 +311,8 @@ def main():
                 newp = old
             else:
                 flat = {'sections': [dict(s, name=(pt['title'] + '｜' + s['name']) if len(parts) > 1 and not s['name'].startswith(pt['title']) else s['name']) for pt in parts for s in pt['sections']]}
+                if pid.startswith('cls-'):
+                    flat['sections'] = asc_sections(get('Ascendancy_class'), item['slugs'][0]) + flat['sections']
                 n_new = sum(len(s.get('items', [])) + len(s.get('rows', [])) for s in flat['sections'])
                 n_old = sum(len(s.get('items', [])) + len(s.get('rows', [])) for s in (old or {}).get('sections', []))
                 if old and n_new < n_old * 0.5:
