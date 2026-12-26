@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 22
+PARSER_VER = 23
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
