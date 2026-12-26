@@ -391,6 +391,7 @@ def main():
                     if k == 'h1': continue
                     if k in ('h2', 'h3'): hd = m['x']; continue
                     if k in ('h4', 'h5', 'hr', 'table') or not m.get('x'): continue
+                    if re.match(r'^[^：:，。]{1,12}[:：]$', m['x']): hd = m['x'].rstrip(':：'); continue
                     search.append([pid, -1, hd, '', m['x'], pi * 1000 + mi])
             counts[pid] = c
 
