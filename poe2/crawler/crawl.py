@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 2
+PARSER_VER = 3
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -252,7 +252,7 @@ def main():
                 log('  保留舊資料', pid)
                 newp = old
             else:
-                flat = {'sections': [dict(s, name=(pt['title'] + '｜' + s['name']) if len(parts) > 1 else s['name']) for pt in parts for s in pt['sections']]}
+                flat = {'sections': [dict(s, name=(pt['title'] + '｜' + s['name']) if len(parts) > 1 and not s['name'].startswith(pt['title']) else s['name']) for pt in parts for s in pt['sections']]}
                 n_new = sum(len(s.get('items', [])) + len(s.get('rows', [])) for s in flat['sections'])
                 n_old = sum(len(s.get('items', [])) + len(s.get('rows', [])) for s in (old or {}).get('sections', []))
                 if old and n_new < n_old * 0.5:

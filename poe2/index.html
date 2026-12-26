@@ -60,6 +60,7 @@ table.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:18
 .dead{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .dead div{padding:9px 0;border-radius:14px;text-align:center;color:#fff;font-size:15px}
 .menu{display:none}
+.tabsel{display:none}
 @media (max-width:760px){
  .wrap{padding:14px;gap:12px}
  header{gap:10px;padding:2px}
@@ -70,8 +71,8 @@ table.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:18
  .sf{order:5;flex-basis:100%;min-width:0;padding:5px;border-radius:20px}
  .sf input{height:44px;font-size:15.5px;padding:0 10px}.sb{width:56px;height:44px}
  main{padding:16px 14px;border-radius:22px}
- .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
- .tab{text-align:center}
+ .tabs{display:none}
+ .tabsel{display:block;height:44px;margin-top:0;font-size:15.5px}
  .tw.hasc{display:none}
  .cards{display:flex;flex-direction:column;gap:12px}
  .card{border-radius:22px;overflow:hidden;color:#fff;box-shadow:0 10px 26px rgba(90,130,110,.16)}
@@ -179,12 +180,14 @@ function viewPage(id,tab){var m=itemById(id);if(!m){setMain('<div class="hint">�
   var secs=p.sections||[];tab=Math.min(tab,Math.max(secs.length-1,0));
   var h='<div class="crumb">'+esc(m.g.name)+' ／ '+esc(m.it.name)+'</div><h2>'+esc(m.it.name)+'</h2>';
   if(tab===0&&p.parts)p.parts.forEach(function(pt){h+=markHTML(pt.mark)});
+  if(secs.length>1)h+='<label for="tabsel" style="position:absolute;left:-9999px">分頁</label><select class="vs tabsel" id="tabsel">'+secs.map(function(s,i){return'<option value="'+i+'"'+(i===tab?' selected':'')+'>'+esc(s.name)+'｜'+secCount(s)+' 筆</option>'}).join('')+'</select>';
   if(secs.length>1)h+='<div class="tabs">'+secs.map(function(s,i){return'<button class="tab'+(i===tab?' on':'')+'" data-i="'+i+'">'+esc(s.name)+' '+secCount(s)+'</button>'}).join('')+'</div>';
   var s=secs[tab];
   if(!s)h+='<div class="hint">目前沒有資料</div>';
   else{var col=PALETTE[tab%PALETTE.length],dn=/uniq/.test(id)?'詞綴':'說明';h+=s.items?itemsBlock(s.items,col,dn):rowsBlock(s.head||[],s.rows||[],col)}
   $('main').innerHTML=h;
   $('main').querySelectorAll('.tab').forEach(function(b){b.onclick=function(){go({v:'page',id:id,tab:+b.dataset.i})}});
+  var ts=$('tabsel');if(ts)ts.onchange=function(){go({v:'page',id:id,tab:+ts.value},true)};
  }).catch(function(){if(CUR.v==='page'&&CUR.id===id)$('main').querySelector('.hint').textContent='資料還在建立中，稍後再試'})}
 
 /* ---------- 終局入門攻略 ---------- */
