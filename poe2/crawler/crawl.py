@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 16
+PARSER_VER = 17
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -225,23 +225,132 @@ def join_wrapped(ls):
             out.append(x)
     return out
 
+ENG3 = re.compile(r'[A-Za-z]{3,}')
+STAT = re.compile(r'(?<![A-Za-z])[a-z][a-z0-9_]*(?:[ _]+[a-z0-9_+%\-]+|\s*[+%\-]+)*\s*\[[\d,.\-—\s]*\]')
+MARKUP = re.compile(r'[a-z_]+:[^{}\s]*')
+LINK = re.compile(r'\[[^\[\]|]*\|([^\[\]]*)\]')
+LOWER = re.compile(r'(?<![A-Za-z])[a-z][a-z0-9_]{2,}(?![A-Za-z0-9_])')
+CAP = re.compile(r'(?<![A-Za-z])[A-Z][A-Za-z\']{2,}(?![A-Za-z])')
+ROMAN = re.compile(r'^[IVXLC]+$')
+KEYS = {'Shift', 'Ctrl', 'Alt', 'Tab', 'Enter', 'Space', 'Esc', 'Home', 'Delete'}
+ACT = re.compile(r'\bAct\s*(\d+)')
+LEVEL = re.compile(r'\bLevel\s*(\d+)')
+ILV = re.compile(r'iLv\s*(\d+)')
+VOICE = re.compile(r'(?:^|\s+)(?:[A-Za-z][\w.]*\s+)+—\s+(?=\S+$)')
+EN_ZH = {'Breach': '裂痕', 'Ritual': '祭祀', 'Trial of the Sekhemas': '絲克瑪試煉', 'Abyss': '深淵',
+         'Delirium': '譫妄', 'Expedition': '死境探險', 'Strongbox': '保險箱', 'Tower': '高塔',
+         'MapDevice': '地圖裝置', 'Atlas': '輿圖', 'Chest': '箱子', 'Jewel': '珠寶', 'Logbook': '日誌'}
+
+def zh_text(x):
+    """原站夾雜的英文：能對應中文的換成中文，內部代碼拿掉；整段都是英文代碼時回傳空字串"""
+    if not isinstance(x, str) or not ENG3.search(x): return x
+    t = ACT.sub(lambda m: '第 %s 章' % m.group(1), x)
+    t = LEVEL.sub(lambda m: '等級 %s' % m.group(1), t)
+    t = ILV.sub(lambda m: '物品等級 %s' % m.group(1), t)
+    t = re.sub(r'^Completed:\s*', '完成：', t)
+    if t.strip() in EN_ZH: return EN_ZH[t.strip()]
+    if not CJK.search(t): return t if not ENG3.search(t) else ''
+    t = LINK.sub(lambda m: m.group(1), t)
+    t = VOICE.sub(' — ', t)
+    t = STAT.sub(' ', t)
+    t = MARKUP.sub(' ', t)
+    t = t.replace('{', ' ').replace('}', ' ')
+    t = LOWER.sub(' ', t)
+    t = CAP.sub(lambda m: m.group(0) if m.group(0) in KEYS or ROMAN.match(m.group(0)) else EN_ZH.get(m.group(0), ' '), t)
+    t = re.sub(r'\s*,\s*(?:,\s*)+', ', ', t)
+    t = re.sub(r'[ \t]{2,}', ' ', t)
+    t = re.sub(r'(^[\s,，]+|[\s,，]+$)', '', t)
+    t = re.sub(r'[（(]\s*/?\s*[）)]', '', t)
+    t = re.sub(r'\s*\d+x$', '', t).strip()
+    if re.match(r'^—\s*\S+$', t): return ''
+    return t
+
+TERMS = [(re.compile(r'(?<![A-Za-z])NPCs?(?![A-Za-z])'), '人物'), (re.compile(r'(?<![A-Za-z])(?:BOSS|Boss|boss)(?![A-Za-z])'), '頭目'),
+         (re.compile(r'(?<![A-Za-z])(?:BUFF|buff)(?![A-Za-z])'), '增益'), (re.compile(r'(?<![A-Za-z])AoE(?![A-Za-z])'), '範圍'),
+         (re.compile(r'(?<![A-Za-z])PlayStation(?: ?[45])?(?![A-Za-z])'), 'PS 主機'), (re.compile(r'(?<![A-Za-z])Xbox(?: Series X\|S| Series)?(?![A-Za-z])'), '微軟主機'),
+         (re.compile(r'(?<![A-Za-z])macOS(?![A-Za-z])'), '蘋果電腦'), (re.compile(r'(?<![A-Za-z])Steam(?![A-Za-z])'), '蒸汽平台'),
+         (re.compile(r'(?<![A-Za-z])PackCheck(?![A-Za-z])'), '檔案檢查工具'), (re.compile(r'(?<![A-Za-z])JSON(?![A-Za-z])'), '資料'),
+         (re.compile(r'(?<![A-Za-z])Windows(?![A-Za-z])'), '視窗系統'),
+         (re.compile(r'(?<![A-Za-z])Difficulty\s*(\d+\+?)'), r'難度 \1')]
+URL = re.compile(r'(?:更多資訊請見[:：]\s*)?https?://\S+')
+PAREN = re.compile(r'\s*[（(]([^（）()]*)[）)]')
+
+def mark_text(x):
+    """說明文字裡的英文：常用遊戲用語換中文、網址與括號英文原名拿掉"""
+    if not ENG3.search(x) and 'http' not in x: return x
+    t = URL.sub('', x)
+    for p, r in TERMS: t = p.sub(r, t)
+    t = re.sub(r'[ ]?(人物|頭目|增益|範圍)[ ]?(?=[^\s:：;,])', r'\1', t)
+    t = PAREN.sub(lambda m: '' if not CJK.search(re.sub(r'[與和及、]', '', m.group(1))) else m.group(0), t)
+    t = re.sub(r'(?<=[\u4e00-\u9fff])\s+Veronica(?![A-Za-z])', '', t)
+    t = re.sub(r'\s+[a-z]+\s*$', '', t)
+    rest = [w for w in re.findall(r'[A-Za-z]{3,}', t) if w not in KEYS and not ROMAN.match(w)]
+    # 句子裡還有沒翻譯的英文名稱時整行不顯示，避免拿掉後句子不通
+    if rest: return ''
+    t = t.strip()
+    if re.search(r'影片$|請前往$', t): return ''
+    return t
+
+NAME_COLS = {'名稱', '寶石', '任務', '獎勵', '說明', '詞綴', ''}
+DROP_COLS = {'代碼', '原指令', '權重'}
+
+def scrub_rows(sec):
+    head = sec.get('head') or []
+    rows, had_eng = [], False
+    src = sec['rows']
+    drop = [ci for ci, h in enumerate(head) if h in DROP_COLS]
+    if drop:
+        head = [h for ci, h in enumerate(head) if ci not in drop]
+        src = [[c for ci, c in enumerate(r) if ci not in drop] for r in src]
+        had_eng = True
+    for r in src:
+        if any(DNT.search(str(c)) for c in r): continue
+        nr, lost = [], False
+        for ci, c in enumerate(r):
+            v = zh_text(c)
+            if isinstance(c, str) and c and v != c: had_eng = True
+            if isinstance(c, str) and c and v == '' and (ci == 0 or (head[ci] if ci < len(head) else '') in NAME_COLS):
+                lost = True
+            nr.append(v)
+        rows.append((nr, lost))
+    ncol = max([len(r) for r, _ in rows] + [len(head)]) if rows else 0
+    keep = [ci for ci in range(ncol) if any(ci < len(r) and str(r[ci]).strip() for r, _ in rows)]
+    sec['rows'] = [[r[ci] if ci < len(r) else '' for ci in keep] for r, lost in rows if not lost]
+    if head: sec['head'] = [head[ci] if ci < len(head) else '' for ci in keep]
+    # 只剩數字、沒有任何中文的表格（內部常數）不顯示
+    if had_eng and not any(CJK.search(str(c)) for r in sec['rows'] for c in r): sec['rows'] = []
+
 def scrub(page):
-    """移除原站未上線的佔位資料（[DNT] 開頭）"""
+    """移除原站未上線的佔位資料（[DNT]）與未翻譯的英文"""
     page['mark'] = [m for m in page['mark'] if not DNT.search(m.get('x', ''))]
+    for m in page['mark']:
+        if m.get('x'): m['x'] = mark_text(m['x'])
+    page['mark'] = [m for m in page['mark'] if m.get('x') or not 'x' in m]
     for sec in page['sections']:
         if 'items' in sec:
             keep = []
             for it in sec['items']:
                 if DNT.search(it.get('n', '')): continue
                 ls = it.get('l', [])
-                nl = [x for x in ls if not DNT.search(x) and not (ENG.search(x) and not CJK.search(x))]
-                nl = join_wrapped(nl)
-                if ls and not nl and (not it.get('i') or not CJK.search(it.get('n', ''))): continue
-                if len(nl) != len(ls): it['l'] = nl
+                nl = [zh_text(x) for x in ls if not DNT.search(x)]
+                nl = join_wrapped([x for x in nl if x])
+                n = zh_text(it.get('n', ''))
+                if not n:
+                    # 名稱是英文代碼：有圖示且第一行是中文就拿來當名稱，否則不顯示
+                    if it.get('i') and nl and CJK.search(nl[0]):
+                        n = nl.pop(0)
+                    else:
+                        continue
+                it['n'] = n
+                if it.get('t'): it['t'] = zh_text(it['t'])
+                if ls and not nl and (not it.get('i') or not CJK.search(n)): continue
+                if nl != ls:
+                    if nl: it['l'] = nl
+                    else: it.pop('l', None)
                 keep.append(it)
             sec['items'] = keep
         if 'rows' in sec:
-            sec['rows'] = [r for r in sec['rows'] if not any(DNT.search(str(c)) for c in r)]
+            scrub_rows(sec)
     page['sections'] = [s for s in page['sections'] if s.get('items') or s.get('rows')]
     return page
 
