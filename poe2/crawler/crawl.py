@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 19
+PARSER_VER = 20
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -264,6 +264,7 @@ def zh_text(x):
     t = re.sub(r'[ \t]{2,}', ' ', t)
     t = re.sub(r'(^[\s,，]+|[\s,，]+$)', '', t)
     t = re.sub(r'[（(]\s*/?\s*[）)]', '', t)
+    t = re.sub(r'(?<![\w/])/\s+(?=\S)', '', t)
     t = re.sub(r'\s*\d+x$', '', t).strip()
     if re.match(r'^—\s*\S+$', t): return ''
     return t
