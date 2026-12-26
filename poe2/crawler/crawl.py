@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 20
+PARSER_VER = 21
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -241,8 +241,22 @@ EN_ZH = {'Breach': '裂痕', 'Ritual': '祭祀', 'Trial of the Sekhemas': '絲�
          'Delirium': '譫妄', 'Expedition': '死境探險', 'Strongbox': '保險箱', 'Tower': '高塔',
          'MapDevice': '地圖裝置', 'Atlas': '輿圖', 'Chest': '箱子', 'Jewel': '珠寶', 'Logbook': '日誌'}
 
+SMALL = [(re.compile(r'\s+_\w*_?\s+[\d\-]+(?=\s+—)'), ''), (re.compile(r'\s+_\s*$'), ''),
+         (re.compile(r'(?<![A-Za-z])x(\d+)'), r'×\1'), (re.compile(r'(\d+)x(?![A-Za-z])'), r'\1×'),
+         (re.compile(r'(?<![A-Za-z])T(\d{1,2})(?!\d)'), r'\1 階'), (re.compile(r'\[X\]'), '[編號]'),
+         (re.compile(r'\s+X\s*(?=[。，])'), ''), (re.compile(r'(?<![A-Za-z])ES\s*盾牌'), '能量護盾盾牌'),
+         (re.compile(r'(?<![A-Za-z])HP(?![A-Za-z])'), '生命值'), (re.compile(r'(?<=[\u4e00-\u9fff\d%])\s+or\s+(?=[+\-\d\u4e00-\u9fff])'), ' 或 '),
+         (re.compile(r'能力 A'), '能力甲'), (re.compile(r'能力 B'), '能力乙'), (re.compile(r'[:：]\s*[a-z]{1,3}$'), '\x00')]
+
+def small_fix(x):
+    """短英文殘留：數量 x5→×5、地圖階級 T16→16 階、語音代碼、[X] 參數、縮寫換中文"""
+    if not isinstance(x, str) or not re.search(r'[A-Za-z_]', x) or not CJK.search(x): return x
+    for p, r in SMALL: x = p.sub(r, x)
+    return '' if '\x00' in x else x
+
 def zh_text(x):
     """原站夾雜的英文：能對應中文的換成中文，內部代碼拿掉；整段都是英文代碼時回傳空字串"""
+    x = small_fix(x)
     if isinstance(x, str) and ('{' in x or '}' in x):
         x = MARKUP.sub(' ', x).replace('{', '').replace('}', '')
         x = re.sub(r'[ \t]{2,}', ' ', x).strip()
@@ -281,6 +295,7 @@ PAREN = re.compile(r'\s*[（(]([^（）()]*)[）)]')
 
 def mark_text(x):
     """說明文字裡的英文：常用遊戲用語換中文、網址與括號英文原名拿掉"""
+    x = small_fix(x)
     if not ENG3.search(x) and 'http' not in x and '{' not in x: return x
     if '{' in x or '}' in x:
         x = re.sub(r'[ \t]{2,}', ' ', MARKUP.sub(' ', x).replace('{', '').replace('}', '')).strip()
@@ -328,6 +343,8 @@ def scrub_rows(sec):
 
 def scrub(page):
     """移除原站未上線的佔位資料（[DNT]）與未翻譯的英文"""
+    if re.search(r'[A-Za-z]{3,}', page.get('title', '')) and not re.match(r'^[\d.]+[a-z]?\s', page.get('title', '')):
+        page['title'] = zh_text(page['title'])
     page['mark'] = [m for m in page['mark'] if not DNT.search(m.get('x', ''))]
     for m in page['mark']:
         if m.get('x'): m['x'] = mark_text(m['x'])
@@ -541,7 +558,7 @@ def main():
                     nz = [x for x in r if x]
                     search.append([pid, si, nz[0] if nz else '', '', '｜'.join(nz[1:]), ri])
             for pi, pt in enumerate(newp.get('parts', [])):
-                hd = pt.get('title', '')
+                hd = pt.get('title', '') or newp.get('name', '')
                 for mi, m in enumerate(pt.get('mark', [])):
                     k = m.get('k')
                     if k == 'h1': continue
