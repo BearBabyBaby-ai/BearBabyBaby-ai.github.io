@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zh
 
 # 解析方式改版時加 1：該次執行只更新資料、不記成資料變動
-PARSER_VER = 17
+PARSER_VER = 18
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -516,7 +516,7 @@ def main():
                     flat['sections'] = asc_sections(get('Ascendancy_class'), item['slugs'][0], get) + flat['sections']
                 n_new = sum(len(s.get('items', [])) + len(s.get('rows', [])) for s in flat['sections'])
                 n_old = sum(len(s.get('items', [])) + len(s.get('rows', [])) for s in (old or {}).get('sections', []))
-                if old and n_new < n_old * 0.5:
+                if old and same_parser and n_new < n_old * 0.5:
                     log('  資料量異常，保留舊資料', pid, n_new, n_old)
                     newp = old
                 else:
