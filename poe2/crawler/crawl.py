@@ -170,6 +170,7 @@ def main():
     if home is None: log('首頁抓取失敗')
     versions = load(os.path.join(DATA, 'versions.json'), [])
     vnames = [v['v'] for v in versions]
+    had_versions = bool(vnames)
     if home:
         found = []
         for m in re.finditer(r'href=["\'](?:https?://poe2db\.tw)?/?(?:tw/)?(Version_[0-9A-Za-z.]+)["\'#?]', home):
@@ -186,7 +187,7 @@ def main():
             if v not in vnames:
                 versions.append({'v': v, 'title': p['title'], 'seen': today})
                 vnames.append(v)
-                if changes or os.path.exists(os.path.join(DATA, 'site.json')):
+                if had_versions:
                     new_changes.append({'k': '新版本', 'p': '版本更新', 's': '', 'n': p['title']})
             elif old and old.get('mark') != p['mark']:
                 new_changes.append({'k': '修改', 'p': '版本更新', 's': '', 'n': p['title']})

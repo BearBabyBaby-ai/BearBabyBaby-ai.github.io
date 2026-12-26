@@ -157,7 +157,7 @@ function itemsBlock(items,color,descName){
  var rows='',cards='';
  items.forEach(function(it,i){var c=shade(color,i),s=splitItem(it),img=it.i?'<img src="'+esc(it.i)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'';
   var req=esc(s.req).replace(/,\s*/g,'<br>'),desc=s.rest.map(esc).join('<br>');
-  rows+='<tr><th scope="row" style="background:'+c+'"><span class="nm">'+img+esc(it.n)+'</span></th>'+(hasT?'<td style="background:'+c+'">'+esc(it.t||'—')+'</td>':'')+(hasR?'<td style="background:'+c+'">'+(req||'—')+'</td>':'')+'<td style="background:'+c+'">'+(desc||'—')+'</td></tr>';
+  rows+='<tr><th scope="row" style="background:'+c+'"><span class="nm">'+img+esc(it.n)+'</span></th>'+(hasT?'<td style="background:'+c+'">'+esc(it.t||'—')+'</td>':'')+(hasR?'<td style="background:'+c+';white-space:nowrap">'+(req||'—')+'</td>':'')+'<td style="background:'+c+'">'+(desc||'—')+'</td></tr>';
   cards+='<article class="card" style="background:'+c+'"><div class="ch">'+img+esc(it.n)+'</div><div class="kg">'+(hasT?'<div class="kv"><span>基底</span><span>'+esc(it.t||'—')+'</span></div>':'')+(hasR?'<div class="kv"><span>需求</span><span>'+(req||'—')+'</span></div>':'')+(desc?'<div class="kv full"><span>'+descName+'</span><span>'+desc+'</span></div>':'')+'</div></article>'});
  return'<div class="tw hasc"><table class="t"><thead><tr>'+th+'</tr></thead><tbody>'+rows+'</tbody></table></div><div class="cards">'+cards+'</div>'}
 function rowsBlock(head,rows,color){
