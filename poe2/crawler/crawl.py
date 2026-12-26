@@ -167,12 +167,15 @@ def main():
 
     # 版本公告
     home = fetch('')
+    if home is None: log('首頁抓取失敗')
     versions = load(os.path.join(DATA, 'versions.json'), [])
     vnames = [v['v'] for v in versions]
     if home:
         found = []
-        for m in re.finditer(r'href="https://poe2db\.tw/tw/(Version_[0-9A-Za-z.]+)"', home):
+        for m in re.finditer(r'href=["\'](?:https?://poe2db\.tw)?/?(?:tw/)?(Version_[0-9A-Za-z.]+)["\'#?]', home):
             if m.group(1) not in found: found.append(m.group(1))
+        log('版本公告', found)
+        if not found: log('首頁內容片段', home.count('Version'), home[:300].replace('\n', ' '))
         for slug in found:
             v = slug.replace('Version_', '')
             p = get(slug)

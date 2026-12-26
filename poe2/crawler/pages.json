@@ -49,7 +49,7 @@
       {"id": "flask", "name": "藥劑", "slugs": ["Life_Flasks", "Mana_Flasks", "Charms"]},
       {"id": "currency", "name": "通貨", "slugs": ["Stackable_Currency", "Augment", "Omen", "Incubators", "Liquid_Emotions", "Essence", "Splinter", "Catalysts"]},
       {"id": "jewel", "name": "珠寶", "slugs": ["Jewels"]},
-      {"id": "other", "name": "其他", "slugs": ["Map_Fragments", "Misc_Map_Items", "Inscribed_Ultimatum", "Trial_Coins", "Vault_Keys", "Relics", "Strongbox"]}
+      {"id": "other", "name": "其他", "slugs": ["Map_Fragments", "Inscribed_Ultimatum", "Trial_Coins", "Vault_Keys", "Relics", "Strongbox"]}
     ]},
     {"name": "任務", "color": "#8a6a14", "items": [
       {"id": "quest", "name": "任務", "slugs": ["Quest", "QuestRewards"]},
