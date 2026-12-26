@@ -71,7 +71,7 @@ def line(s):
     if not s or not re.search(r'[A-Za-z]', s): return s
     s = _LABEL.sub(lambda m: WORDS[m.group(1)] + '：', s)
     s = re.sub(r'：\s+', '：', s)
-    s = re.sub(r'：\s*Global(?![A-Za-z])', '：全域', s)
+    s = re.sub(r'[:：]\s*Global(?![A-Za-z])', '：全域', s)
     s = re.sub(r'(?<=\d) Gold(?![A-Za-z])', ' 金幣', s)
     return s
 
