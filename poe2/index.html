@@ -89,6 +89,27 @@ table.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:18
 .anng{font-size:18px;color:#6b4a2f;padding:8px 4px 0;border-top:1.5px dashed rgba(150,115,80,.3)}
 .ann .annh{display:flex;align-items:center;gap:10px;font-size:17px;color:var(--c);padding:0 4px 8px}
 .ann .lst{border-left-width:5px}
+.atree{display:flex;flex-direction:column;align-items:center;margin:6px 0 16px}
+.at-root{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 26px;border-radius:16px;background:#ffe2c2;border:1.5px solid #e8b884;color:#6b3f17;position:relative}
+.at-rn{font-size:18px}.at-rs{font-size:12.5px;color:#9a6a3a}
+.at-root::after{content:"";position:absolute;left:50%;bottom:-20px;height:20px;border-left:2px solid #d9b48a}
+.at-kids{display:flex;justify-content:center;margin-top:20px;width:100%}
+.at-k{position:relative;padding:20px 8px 0;flex:1 1 0;max-width:240px;display:flex;justify-content:center}
+.at-k::before{content:"";position:absolute;top:0;left:50%;height:20px;border-left:2px solid #d9b48a}
+.at-k::after{content:"";position:absolute;top:0;left:0;right:0;border-top:2px solid #d9b48a}
+.at-k:first-child::after{left:50%}.at-k:last-child::after{right:50%}.at-k:only-child::after{display:none}
+.at-n{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:12px 8px;border-radius:16px;background:var(--cl);border:2px solid transparent;color:#4a2f1d;font:inherit;cursor:pointer;box-shadow:0 6px 14px rgba(90,130,110,.12)}
+.at-n img{width:64px;height:64px;object-fit:contain;border-radius:12px}
+.at-nm{font-size:16px;color:var(--c)}.at-ps{font-size:12.5px;color:#8a7460}
+.at-n.sel{border-color:var(--c);box-shadow:0 0 0 3px var(--cl),0 8px 18px rgba(90,130,110,.18)}
+.at-info{background:#fffdf7;border:1.5px solid rgba(150,115,80,.18);border-left:5px solid var(--c);border-radius:18px;padding:14px 16px;box-shadow:0 6px 16px rgba(90,130,110,.10)}
+.at-ih{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px dashed rgba(150,115,80,.25);margin-bottom:10px}
+.at-ih img{width:56px;height:56px;object-fit:contain;border-radius:12px;background:var(--cl)}
+.at-in{font-size:18px;color:var(--c)}.at-is{font-size:13.5px;color:#8a7460}
+.at-pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.at-p{display:flex;gap:10px;align-items:flex-start;background:var(--cl);border-radius:14px;padding:10px}
+.at-p img{width:40px;height:40px;flex:none;object-fit:contain}
+.at-pn{font-size:15px;color:var(--c)}.at-pl{font-size:14px;line-height:1.7;color:#4a2f1d}
 .mkhr{height:0;border-top:1px solid rgba(47,174,151,.30);margin:10px 0}
 .mkp+.mkl,.mkl+.mkp,.mkp+.kvl,.kvl+.mkp{margin-top:6px}
 .mkt{overflow-x:auto;margin:8px 0}
@@ -119,6 +140,14 @@ table.t{border-collapse:separate;border-spacing:0;overflow:clip;border-radius:18
 .icx .chips{margin:4px 0}
 .blk{margin-bottom:16px}
 @media (max-width:760px){
+ .at-kids{flex-direction:column;align-items:stretch;margin-top:0;padding-top:20px;width:auto;align-self:center;min-width:72%}
+ .at-k{max-width:none;padding:12px 0 0}
+ .at-k::after{display:none}
+ .at-k::before{top:0;height:12px}
+ .at-n{flex-direction:row;justify-content:flex-start;padding:10px 12px}
+ .at-n img{width:48px;height:48px}
+ .at-ps{margin-left:auto}
+ .at-pg{grid-template-columns:1fr}
  .wrap{padding:14px;gap:12px}
  header{gap:10px;padding:2px}
  .logo{font-size:21px;flex:1;letter-spacing:.04em}
@@ -302,11 +331,26 @@ function viewPage(id,tab){var m=itemById(id);if(!m){setMain('<div class="hint">�
   if(secs.length>1)h+='<div class="tabs">'+secs.map(function(s,i){return'<button class="tab'+(i===tab?' on':'')+'" data-i="'+i+'">'+esc(s.name)+' '+secCount(s)+'</button>'}).join('')+'</div>';
   var s=secs[tab];
   if(!s){if(!(tab===0&&p.parts&&p.parts.some(function(pt){return(pt.mark||[]).length>1})))h+='<div class="hint">目前沒有資料</div>'}
+  else if(/^cls-/.test(id)&&s.name==='昇華職業'&&s.items&&s.items.length){h+=ascTree(m.it.name,s.items,secs)}
   else{var col=PALETTE[tab%PALETTE.length],dn=/uniq/.test(id)?'詞綴':'說明';h+=s.items?itemsBlock(s.items,col,dn,s.name):smartRows(s.head||[],s.rows||[],col,s.name)}
-  $('main').innerHTML=h;
+  $('main').innerHTML=h;bindAscTree();
   $('main').querySelectorAll('.tab').forEach(function(b){b.onclick=function(){go({v:'page',id:id,tab:+b.dataset.i})}});
   var ts=$('tabsel');if(ts)ts.onchange=function(){go({v:'page',id:id,tab:+ts.value},true)};
  }).catch(function(){if(CUR.v==='page'&&CUR.id===id)$('main').querySelector('.hint').textContent='資料還在建立中，稍後再試'})}
+
+/* ---------- 昇華職業樹枝圖（直向） ---------- */
+var ASC=null;
+function ascTree(cls,items,secs){
+ var list=items.map(function(a,i){var sec=secs.filter(function(s){return s.name===a.n+' 昇華天賦'})[0];return{a:a,c:PALETTE[i%PALETTE.length],ps:(sec&&sec.items)||[]}});
+ ASC={cls:cls,list:list,sel:0};
+ return'<div class="atree"><div class="at-root"><span class="at-rn">'+esc(cls)+'</span><span class="at-rs">基礎職業</span></div><div class="at-kids">'+list.map(function(x,i){
+  return'<div class="at-k"><button type="button" class="at-n'+(i===0?' sel':'')+'" data-a="'+i+'" style="--c:'+x.c+';--cl:'+lighten(x.c,.85)+'">'+(x.a.i?'<img src="'+esc(x.a.i)+'" alt="">':'')+'<span class="at-nm">'+esc(x.a.n)+'</span><span class="at-ps">'+x.ps.length+' 個昇華天賦</span></button></div>'}).join('')+'</div></div><div id="atinfo">'+ascInfo(0)+'</div>'}
+function ascInfo(i){var x=ASC.list[i];if(!x)return'';var st='style="--c:'+x.c+';--cl:'+lighten(x.c,.85)+'"';
+ var ps=x.ps.map(function(p){var ls=(p.l||[]).filter(function(t){return!/^(昇華|角色)\s*[:：]/.test(t)});
+  return'<div class="at-p">'+(p.i?'<img src="'+esc(p.i)+'" alt="">':'')+'<div><div class="at-pn">'+esc(p.n)+'</div>'+(ls.length?'<div class="at-pl">'+ls.map(esc).join('<br>')+'</div>':'')+'</div></div>'}).join('');
+ return'<section class="at-info" '+st+'><div class="at-ih">'+(x.a.i?'<img src="'+esc(x.a.i)+'" alt="">':'')+'<div><div class="at-in">'+esc(x.a.n)+'</div><div class="at-is">由 '+esc(ASC.cls)+' 昇華｜'+x.ps.length+' 個昇華天賦</div></div></div>'+(ps?'<div class="at-pg">'+ps+'</div>':'<div class="hint">目前沒有昇華天賦資料</div>')+'</section>'}
+function bindAscTree(){var t=$('main').querySelector('.atree');if(!t)return;
+ t.querySelectorAll('.at-n').forEach(function(b){b.onclick=function(){t.querySelectorAll('.at-n').forEach(function(o){o.classList.remove('sel')});b.classList.add('sel');ASC.sel=+b.dataset.a;$('atinfo').innerHTML=ascInfo(ASC.sel)}})}
 
 /* ---------- 終局入門攻略 ---------- */
 var GUIDE={title:'終局入門：打完第 6 章之後做什麼',date:'2026/12/23',
