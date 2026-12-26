@@ -259,7 +259,8 @@ function rowsBlock(head,rows,color){if(!head.some(function(h){return /代碼|指
  var tr='',cards='';
  rows.forEach(function(r,i){var c=shade(color,i),l=lt(color,i);tr+='<tr>'+hd.map(function(_,k){var v=esc(r[k]||'—');return k===0?'<th scope="row" style="background:'+c+'">'+v+'</th>':'<td style="background:'+l+'">'+v+'</td>'}).join('')+'</tr>';
   cards+='<article class="card" style="--c:'+c+';--cl:'+lighten(color,.78)+'"><div class="ch">'+esc(r[0]||'—')+'</div><div class="kg">'+hd.slice(1).map(function(h,k){return'<div class="kv full"><span>'+esc(h||'內容')+'</span><span>'+esc(r[k+1]||'—')+'</span></div>'}).join('')+'</div></article>'});
- return'<div class="tw hasc"><table class="t">'+(head.length?'<thead><tr>'+th+'</tr></thead>':'')+'<tbody>'+tr+'</tbody></table></div><div class="cards">'+cards+'</div>'}
+ var small=n<=3&&rows.every(function(r){return r.every(function(c){return String(c||'').length<=14})});
+ return'<div class="tw'+(small?'':' hasc')+'"><table class="t">'+(head.length?'<thead><tr>'+th+'</tr></thead>':'')+'<tbody>'+tr+'</tbody></table></div>'+(small?'':'<div class="cards">'+cards+'</div>')}
 function markHTML(mark,title,idx){
  var gs=[],g=null;
  (mark||[]).forEach(function(m){if(m.k==='h1')return;
