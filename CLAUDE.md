@@ -1,6 +1,6 @@
 # 接手必讀（所有系統共用，任何 Claude／AI 動這個程式庫前都要照做）
 
-本程式庫：主網域、熊寶總控系統（project-index）、澎湖報價系統（penghu-quote）（詳細規格見總表「七、熊寶總控系統／澎湖報價系統」）
+本程式庫：主網域、熊寶總控系統（project-index）、澎湖報價系統（penghu-quote）、POE2 查詢系統（poe2）（詳細規格見總表「七、其他 GitHub 系統」）
 
 1. 先讀總表：雲端「熊熊綜合系統」資料夾的〈各系統總表 版本 進度 規格 命名〉
    https://docs.google.com/document/d/17N-Wezr-6sV7zQcbIITkZcsy1E88XdRBzcF-VAFZckE
@@ -19,3 +19,10 @@
    - Windows 安裝檔、執行檔（所有現有與之後新建系統的電腦版）：一律用「熊寶_程式碼簽章.pfx」簽章，發行者「熊寶」，密碼與安裝步驟見「熊寶_程式碼簽章_說明.txt」。同一張憑證所有系統共用，不可另做新憑證、不可修改原檔、不可上傳 GitHub。
    - 簽章流程（在 GitHub 以外完成）：GitHub 建置出未簽章安裝檔 → 下載 → 到 key 資料夾取 pfx 與密碼 → `osslsigncode sign -pkcs12 熊寶_程式碼簽章.pfx -pass 密碼 -n 系統名稱 -h sha256 -in 原檔.exe -out 簽章後.exe` → `osslsigncode verify` 確認簽章者為「熊寶」→ 依總表命名（系統名稱_電腦版_版本號.exe）交付。
    - 使用的電腦先裝一次「熊寶_程式碼簽章.cer」（受信任的根憑證授權單位＋受信任的發行者），之後所有系統、所有新版都通用。
+
+# POE2 查詢系統（poe2 資料夾）
+- 網址：https://bearbabybaby-ai.github.io/poe2/ ；資料來自 poe2db 繁中站，介面不顯示來源名稱。
+- poe2/index.html：網頁（電腦端、手機端共用，760px 以下為手機版面：資訊卡片、分類選單、手機返回鍵逐層返回）。
+- poe2/crawler/pages.json：左側分類與對應的 poe2db 頁面；crawl.py：抓取、解析、比對變動。
+- poe2/data/：由 .github/workflows/poe2-update.yml 每天台灣時間 06:00 自動產生並提交（版本公告、各分類資料、查詢索引、資料變動），不要手動改。
+- 查詢用自然語氣，不串 AI、不設筆數上限；配色參考 WebOS 首頁與航班列表（淺色底白字、同類別單雙列深淺交替）。

@@ -1,0 +1,77 @@
+{
+  "groups": [
+    {"name": "1.0 瓦爾克拉斯征服者", "color": "#b03a3a", "items": [
+      {"id": "cow-league", "name": "聯盟", "slugs": ["Conquerors_of_Wraeclast_league"]},
+      {"id": "cow-challenges", "name": "挑戰", "slugs": ["Conquerors_of_Wraeclast_challenges"]},
+      {"id": "cow-gems", "name": "寶石", "slugs": ["Conquerors_of_Wraeclast_gems"]},
+      {"id": "cow-uniques", "name": "傳奇", "slugs": ["Conquerors_of_Wraeclast_uniques"]},
+      {"id": "cow-items", "name": "物品", "slugs": ["Conquerors_of_Wraeclast_items"]},
+      {"id": "cow-forgemarks", "name": "熔爐標記", "slugs": ["Forgemarks"]},
+      {"id": "cow-castles", "name": "城堡", "slugs": ["Castles"]},
+      {"id": "cow-boss", "name": "頭目", "slugs": ["The_Sovereign_of_Silas"]}
+    ]},
+    {"name": "職業與昇華", "color": "#8a4a5a", "items": [
+      {"id": "cls-warrior", "name": "戰士", "slugs": ["Warrior"]},
+      {"id": "cls-ranger", "name": "遊俠", "slugs": ["Ranger"]},
+      {"id": "cls-huntress", "name": "女獵人", "slugs": ["Huntress"]},
+      {"id": "cls-witch", "name": "女巫", "slugs": ["Witch"]},
+      {"id": "cls-sorceress", "name": "女術者", "slugs": ["Sorceress"]},
+      {"id": "cls-duelist", "name": "決鬥者", "slugs": ["Duelist"]},
+      {"id": "cls-mercenary", "name": "傭兵", "slugs": ["Mercenary"]},
+      {"id": "cls-druid", "name": "德魯伊", "slugs": ["Druid"]},
+      {"id": "cls-shadow", "name": "暗影刺客", "slugs": ["Shadow"]},
+      {"id": "cls-monk", "name": "僧侶", "slugs": ["Monk"]}
+    ]},
+    {"name": "終局", "color": "#6a4a9e", "items": [
+      {"id": "guide", "name": "入門攻略", "static": "guide"},
+      {"id": "end-atlas", "name": "輿圖", "slugs": ["Atlas", "EndGame"]},
+      {"id": "end-waystones", "name": "換界石", "slugs": ["Waystones"]},
+      {"id": "end-tablet", "name": "碑牌", "slugs": ["Tablet"]},
+      {"id": "end-atlastree", "name": "輿圖天賦樹", "slugs": ["Atlas_passive_skill"]},
+      {"id": "end-abyss", "name": "深淵", "slugs": ["Abyss"]},
+      {"id": "end-breach", "name": "裂痕", "slugs": ["Breach"]},
+      {"id": "end-ritual", "name": "祭祀", "slugs": ["Ritual"]},
+      {"id": "end-delirium", "name": "譫妄", "slugs": ["Delirium"]},
+      {"id": "end-expedition", "name": "死境探險", "slugs": ["Expedition"]},
+      {"id": "end-sekhemas", "name": "絲克瑪試煉", "slugs": ["Trial_of_the_Sekhemas"]},
+      {"id": "end-chaos", "name": "混沌試煉", "slugs": ["The_Trial_of_Chaos"]},
+      {"id": "end-origin", "name": "起源高塔", "slugs": ["The_Origin_Tower"]},
+      {"id": "end-pinnacle", "name": "巔峰鑰匙", "slugs": ["Pinnacle_Keys"]}
+    ]},
+    {"name": "物品", "color": "#9c5a17", "items": [
+      {"id": "unique", "name": "傳奇", "slugs": ["Unique_item"]},
+      {"id": "gem", "name": "寶石", "slugs": ["Skill_Gems", "Support_Gems", "Spirit_Gems", "Lineage_Supports"]},
+      {"id": "w1", "name": "單手武器", "slugs": ["Claws", "Daggers", "Wands", "One_Hand_Swords", "One_Hand_Axes", "One_Hand_Maces", "Sceptres", "Spears", "Flails"]},
+      {"id": "w2", "name": "雙手武器", "slugs": ["Bows", "Staves", "Two_Hand_Swords", "Two_Hand_Axes", "Two_Hand_Maces", "Quarterstaves", "Crossbows", "Traps", "Talismans"]},
+      {"id": "offhand", "name": "副手", "slugs": ["Quivers", "Tower_Shields", "Targes", "Bucklers", "Crest_Shields", "Foci"]},
+      {"id": "armour", "name": "護甲", "slugs": ["Gloves", "Boots", "Body_Armours", "Helmets"]},
+      {"id": "jewelry", "name": "飾品", "slugs": ["Amulets", "Rings", "Belts"]},
+      {"id": "flask", "name": "藥劑", "slugs": ["Life_Flasks", "Mana_Flasks", "Charms"]},
+      {"id": "currency", "name": "通貨", "slugs": ["Stackable_Currency", "Augment", "Omen", "Incubators", "Liquid_Emotions", "Essence", "Splinter", "Catalysts"]},
+      {"id": "jewel", "name": "珠寶", "slugs": ["Jewels"]},
+      {"id": "other", "name": "其他", "slugs": ["Map_Fragments", "Misc_Map_Items", "Inscribed_Ultimatum", "Trial_Coins", "Vault_Keys", "Relics", "Strongbox"]}
+    ]},
+    {"name": "任務", "color": "#8a6a14", "items": [
+      {"id": "quest", "name": "任務", "slugs": ["Quest", "QuestRewards"]},
+      {"id": "act", "name": "章節", "slugs": ["Act_1", "Act_2", "Act_3", "Act_4", "Act_5", "Act_6"]},
+      {"id": "passive", "name": "天賦樹", "slugs": ["Keystone", "Notable"]},
+      {"id": "ascend", "name": "昇華試煉", "slugs": ["Ascendancy_class", "Character_class"]}
+    ]},
+    {"name": "知識", "color": "#5d7d2a", "items": [
+      {"id": "crafting", "name": "工藝", "slugs": ["Crafting", "Reforging_Bench"]},
+      {"id": "mechanic", "name": "機制", "slugs": ["HelpfulTips", "Currency_Exchange", "Commands"]},
+      {"id": "keywords", "name": "關鍵字", "slugs": ["Keywords"]},
+      {"id": "constants", "name": "遊戲常數", "slugs": ["GameConstants"]},
+      {"id": "mods", "name": "詞綴", "slugs": ["Modifiers", "Desecrated_Modifiers"]}
+    ]}
+  ],
+  "nav": [
+    {"name": "物品", "to": "unique"},
+    {"name": "詞綴", "to": "mods"},
+    {"name": "職業", "to": "cls-warrior"},
+    {"name": "任務", "to": "quest"},
+    {"name": "終局", "to": "end-atlas"},
+    {"name": "攻略", "to": "guide"},
+    {"name": "版本更新", "to": "version"}
+  ]
+}

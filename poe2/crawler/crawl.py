@@ -1,0 +1,259 @@
+# POE2 查詢系統：抓 poe2db 繁中站資料、比對變動、輸出網頁讀取的資料檔
+import json, os, re, sys, time, hashlib, datetime
+import urllib.request
+from bs4 import BeautifulSoup, NavigableString, Tag
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, 'data')
+BASE = 'https://poe2db.tw/tw/'
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+TZ = datetime.timezone(datetime.timedelta(hours=8))
+NOW = datetime.datetime.now(TZ)
+
+def log(*a): print(*a, flush=True)
+
+def fetch(slug, tries=3):
+    for k in range(tries):
+        try:
+            req = urllib.request.Request(BASE + slug, headers={'User-Agent': UA, 'Accept-Language': 'zh-TW,zh;q=0.9'})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read().decode('utf-8', 'replace')
+        except Exception as e:
+            log('  抓取失敗', slug, k + 1, e)
+            time.sleep(4 * (k + 1))
+    return None
+
+def clean(s):
+    s = s.replace('\xa0', ' ')
+    s = re.sub(r'[ \t\r\f\v]+', ' ', s)
+    s = re.sub(r'\s*\n\s*', '', s)
+    return s.strip()
+
+def node_text(n):
+    if isinstance(n, NavigableString):
+        return clean(str(n))
+    for x in n.select('.secondary'):
+        x.decompose()
+    return clean(n.get_text(''))
+
+def slug_of(href):
+    if not href: return ''
+    m = re.search(r'poe2db\.tw/tw/([^?#"]+)', href)
+    return m.group(1) if m else ''
+
+def parse_card(d):
+    it = {}
+    img = d.select_one('.flex-shrink-0 img')
+    if img and img.get('src'): it['i'] = img['src']
+    g = d.select_one('.flex-grow-1')
+    if not g: return None
+    kids = [k for k in g.children if not (isinstance(k, NavigableString) and not k.strip())]
+    if not kids: return None
+    head = kids[0]
+    un = head.select_one('.uniqueName') if isinstance(head, Tag) else None
+    if un:
+        it['n'] = clean(un.get_text(''))
+        tl = head.select_one('.uniqueTypeLine')
+        if tl: it['t'] = clean(tl.get_text(''))
+    else:
+        it['n'] = node_text(head) if isinstance(head, Tag) else clean(str(head))
+    a = head.find('a') if isinstance(head, Tag) else None
+    if a: it['u'] = slug_of(a.get('href'))
+    lines, buf = [], []
+    def flush():
+        t = clean(''.join(buf))
+        if t: lines.append(t)
+        buf.clear()
+    for k in kids[1:]:
+        if isinstance(k, Tag) and k.name in ('div', 'p', 'ul', 'table', 'br', 'hr'):
+            flush()
+            t = node_text(k) if k.name not in ('br', 'hr') else ''
+            if t: lines.append(t)
+        else:
+            buf.append(node_text(k) if isinstance(k, Tag) else str(k))
+    flush()
+    if lines: it['l'] = lines
+    return it if it.get('n') else None
+
+def parse_table(tb):
+    head = [clean(th.get_text(' ')) for th in tb.select('thead th')]
+    rows = []
+    for tr in tb.select('tbody tr') or tb.select('tr'):
+        cells = [clean(td.get_text(' ')) for td in tr.find_all(['td', 'th'], recursive=False)]
+        if any(cells) and cells != head: rows.append(cells)
+    return head, rows
+
+def parse_mark(soup):
+    mc = soup.select_one('#markContent')
+    if not mc: return []
+    out = []
+    for el in mc.find_all(['h1', 'h2', 'h3', 'h4', 'p', 'li']):
+        if el.name == 'li' and el.find('li'): continue
+        if el.name == 'p' and el.find_parent('li'): continue
+        t = clean(el.get_text(''))
+        if not t: continue
+        out.append({'k': el.name, 'x': t})
+    return out
+
+def parse_page(html):
+    soup = BeautifulSoup(html, 'html.parser')
+    title = clean(soup.title.get_text('')) if soup.title else ''
+    title = re.sub(r'\s*-\s*流亡2編年史.*$', '', title)
+    page = {'title': title, 'mark': parse_mark(soup), 'sections': []}
+    main = soup.select_one('div.page-content') or soup
+    for card in main.select('div.card'):
+        h = card.find('h5', class_='card-header', recursive=False)
+        if not h: continue
+        name = clean(h.get_text(' '))
+        name = re.sub(r'\s*/\s*\d+\s*$', '', name).strip()
+        body = card.find('div', class_='card-body', recursive=False) or card
+        cards = body.select('div.d-flex.border-top')
+        sec = {'name': name}
+        if cards:
+            items = [x for x in (parse_card(c) for c in cards) if x]
+            if items: sec['items'] = items
+        else:
+            tables = body.find_all('table')
+            if tables:
+                head, rows = parse_table(tables[0])
+                if rows:
+                    sec['head'] = head
+                    sec['rows'] = rows
+        if 'items' in sec or 'rows' in sec:
+            page['sections'].append(sec)
+    return page
+
+def item_key(sec, it): return sec + '|' + it.get('n', '') + '|' + it.get('t', '')
+def item_sig(it): return hashlib.md5(json.dumps([it.get('l', []), it.get('t', '')], ensure_ascii=False).encode()).hexdigest()
+
+def load(path, default):
+    try:
+        with open(path, encoding='utf-8') as f: return json.load(f)
+    except Exception: return default
+
+def save(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f: json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
+
+def diff_page(old, new, label):
+    ch = []
+    if not old: return ch
+    def idx(p):
+        m = {}
+        for s in p.get('sections', []):
+            for it in s.get('items', []): m[item_key(s['name'], it)] = (s['name'], it)
+        return m
+    a, b = idx(old), idx(new)
+    for k, (s, it) in b.items():
+        if k not in a: ch.append({'k': '新增', 'p': label, 's': s, 'n': it['n']})
+        elif item_sig(a[k][1]) != item_sig(it): ch.append({'k': '修改', 'p': label, 's': s, 'n': it['n']})
+    for k, (s, it) in a.items():
+        if k not in b: ch.append({'k': '移除', 'p': label, 's': s, 'n': it['n']})
+    return ch
+
+def main():
+    cfg = load(os.path.join(ROOT, 'crawler', 'pages.json'), {})
+    changes = load(os.path.join(DATA, 'changes.json'), [])
+    today = NOW.strftime('%Y/%m/%d')
+    new_changes = []
+    cache = {}
+    def get(slug):
+        if slug not in cache:
+            time.sleep(1.2)
+            log('抓取', slug)
+            html = fetch(slug)
+            cache[slug] = parse_page(html) if html else None
+        return cache[slug]
+
+    # 版本公告
+    home = fetch('')
+    versions = load(os.path.join(DATA, 'versions.json'), [])
+    vnames = [v['v'] for v in versions]
+    if home:
+        found = []
+        for m in re.finditer(r'href="https://poe2db\.tw/tw/(Version_[0-9A-Za-z.]+)"', home):
+            if m.group(1) not in found: found.append(m.group(1))
+        for slug in found:
+            v = slug.replace('Version_', '')
+            p = get(slug)
+            if not p or not p['mark']:
+                continue
+            old = load(os.path.join(DATA, 'v', v + '.json'), None)
+            save(os.path.join(DATA, 'v', v + '.json'), {'v': v, 'title': p['title'], 'mark': p['mark']})
+            if v not in vnames:
+                versions.append({'v': v, 'title': p['title'], 'seen': today})
+                vnames.append(v)
+                if changes or os.path.exists(os.path.join(DATA, 'site.json')):
+                    new_changes.append({'k': '新版本', 'p': '版本更新', 's': '', 'n': p['title']})
+            elif old and old.get('mark') != p['mark']:
+                new_changes.append({'k': '修改', 'p': '版本更新', 's': '', 'n': p['title']})
+    def vkey(v):
+        m = re.match(r'(\d+)\.(\d+)\.(\d+)([A-Za-z]*)', v['v'])
+        return (int(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(4)) if m else (0, 0, 0, v['v'])
+    versions.sort(key=vkey, reverse=True)
+    save(os.path.join(DATA, 'versions.json'), versions)
+
+    # 各分類
+    search = []
+    counts = {}
+    secs = {}
+    for v in versions:
+        vp = load(os.path.join(DATA, 'v', v['v'] + '.json'), None)
+        if not vp: continue
+        sec = ''
+        for m in vp.get('mark', []):
+            if m['k'] == 'h1': continue
+            if m['k'] in ('h2', 'h3'): sec = m['x']; continue
+            search.append(['v:' + v['v'], 0, sec, v['v'], m['x'], 0])
+    for g in cfg['groups']:
+        for item in g['items']:
+            if item.get('static'): continue
+            pid = item['id']
+            path = os.path.join(DATA, 'p', pid + '.json')
+            old = load(path, None)
+            parts, ok = [], True
+            for slug in item['slugs']:
+                p = get(slug)
+                if p is None:
+                    ok = False
+                    continue
+                parts.append({'slug': slug, 'title': p['title'], 'mark': p['mark'], 'sections': p['sections']})
+            if not ok and (old or not parts):
+                log('  保留舊資料', pid)
+                newp = old
+            else:
+                flat = {'sections': [dict(s, name=(pt['title'] + '｜' + s['name']) if len(parts) > 1 else s['name']) for pt in parts for s in pt['sections']]}
+                n_new = sum(len(s.get('items', [])) + len(s.get('rows', [])) for s in flat['sections'])
+                n_old = sum(len(s.get('items', [])) + len(s.get('rows', [])) for s in (old or {}).get('sections', []))
+                if old and n_new < n_old * 0.5:
+                    log('  資料量異常，保留舊資料', pid, n_new, n_old)
+                    newp = old
+                else:
+                    newp = {'id': pid, 'name': item['name'], 'group': g['name'], 'parts': [{'slug': pt['slug'], 'title': pt['title'], 'mark': pt['mark']} for pt in parts], 'sections': flat['sections']}
+                    new_changes += diff_page(old, newp, item['name'])
+                    save(path, newp)
+            if not newp: continue
+            secs[pid] = [s['name'] for s in newp['sections']]
+            c = 0
+            for si, s in enumerate(newp['sections']):
+                for ii, it in enumerate(s.get('items', [])):
+                    c += 1
+                    search.append([pid, si, it.get('n', ''), it.get('t', ''), '｜'.join(it.get('l', [])), ii])
+                for ri, r in enumerate(s.get('rows', [])):
+                    c += 1
+                    nz = [x for x in r if x]
+                    search.append([pid, si, nz[0] if nz else '', '', '｜'.join(nz[1:]), ri])
+            counts[pid] = c
+
+    if new_changes:
+        for c in new_changes: c['d'] = today
+        changes = new_changes + changes
+    save(os.path.join(DATA, 'changes.json'), changes)
+    save(os.path.join(DATA, 'search.json'), search)
+    site = {'groups': cfg['groups'], 'nav': cfg['nav'], 'counts': counts, 'secs': secs, 'versions': [v['v'] for v in versions],
+            'checked': NOW.strftime('%Y/%m/%d %H:%M'), 'items': len(search)}
+    save(os.path.join(DATA, 'site.json'), site)
+    log('完成：', len(search), '筆，變動', len(new_changes), '筆')
+
+if __name__ == '__main__':
+    main()

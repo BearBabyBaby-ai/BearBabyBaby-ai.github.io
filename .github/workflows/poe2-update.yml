@@ -1,0 +1,32 @@
+name: POE2 查詢系統 每日追蹤更新
+on:
+  schedule:
+    - cron: '0 22 * * *'   # 台灣時間每天 06:00
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['poe2/crawler/**']
+permissions:
+  contents: write
+concurrency:
+  group: poe2-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install beautifulsoup4==4.12.3
+      - run: python poe2/crawler/crawl.py
+      - name: 提交資料
+        run: |
+          git config user.name "poe2-update"
+          git config user.email "poe2-update@users.noreply.github.com"
+          git add poe2/data
+          if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
+          git commit -m "POE2 查詢系統：資料更新 $(TZ=Asia/Taipei date '+%Y/%m/%d %H:%M')"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
