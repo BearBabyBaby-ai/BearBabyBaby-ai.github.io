@@ -290,7 +290,7 @@ function rowsBlock(head,rows,color){if(!head.some(function(h){return /代碼|指
   cards+='<article class="card" style="--c:'+c+';--cl:'+lighten(color,.78)+'"><div class="ch">'+esc(r[0]||'—')+'</div><div class="kg">'+hd.slice(1).map(function(h,k){return'<div class="kv full"><span>'+esc(h||'內容')+'</span><span>'+esc(r[k+1]||'—')+'</span></div>'}).join('')+'</div></article>'});
  var small=n<=3&&rows.every(function(r){return r.every(function(c){return String(c||'').length<=14})});
  return'<div class="tw'+(small?'':' hasc')+'"><table class="t">'+(head.length?'<thead><tr>'+th+'</tr></thead>':'')+'<tbody>'+tr+'</tbody></table></div>'+(small?'':'<div class="cards">'+cards+'</div>')}
-function markHTML(mark,title,idx){
+function markHTML(mark,title,idx,seq){
  var gs=[],g=null;
  (mark||[]).forEach(function(m){if(m.k==='h1')return;
   if(m.k==='h2'||(m.k==='h3'&&!g)){g={t:m.x,l:[]};gs.push(g);return}
@@ -316,7 +316,7 @@ function markHTML(mark,title,idx){
   flushOl();flushRun();x.l=out});
  gs=gs.filter(function(x){return x.l.length});
  if(!gs.length)return'';
- return'<div class="icards mk'+(gs.length===1?' one':'')+'">'+gs.map(function(x,i){var c=PALETTE[((idx||0)+i)%PALETTE.length];return'<article class="ic" style="--c:'+c+';--cl:'+lighten(c,.85)+'"><div class="ich"><span class="icn">'+esc(x.t)+'</span>'+(title&&x.t!==title?'<span class="icb">'+esc(title)+'</span>':'')+'</div><div class="icx">'+x.l.join('')+'</div></article>'}).join('')+'</div>'}
+ return'<div class="icards mk'+(gs.length===1||seq?' one':'')+'">'+gs.map(function(x,i){var c=PALETTE[((idx||0)+i)%PALETTE.length];return'<article class="ic" style="--c:'+c+';--cl:'+lighten(c,.85)+'"><div class="ich"><span class="icn">'+esc(x.t)+'</span>'+(title&&x.t!==title?'<span class="icb">'+esc(title)+'</span>':'')+'</div><div class="icx">'+x.l.join('')+'</div></article>'}).join('')+'</div>'}
 function secCount(s){return(s.items||[]).length+(s.rows||[]).length}
 
 /* ---------- 分類頁 ---------- */
@@ -326,7 +326,7 @@ function viewPage(id,tab){var m=itemById(id);if(!m){setMain('<div class="hint">�
  loadPage(id).then(function(p){if(CUR.v!=='page'||CUR.id!==id)return;
   var secs=p.sections||[];tab=Math.min(tab,Math.max(secs.length-1,0));
   var h='<div class="crumb">'+esc(m.g.name)+' ／ '+esc(m.it.name)+'</div><h2>'+esc(m.it.name)+'</h2>';
-  if(tab===0&&p.parts){var mi=0;p.parts.forEach(function(pt){h+=markHTML(pt.mark,pt.title,mi);mi+=(pt.mark||[]).length})}
+  if(tab===0&&p.parts){var mi=0;p.parts.forEach(function(pt){h+=markHTML(pt.mark,pt.title,mi,id==='quest');mi+=(pt.mark||[]).length})}
   if(secs.length>1)h+='<label for="tabsel" style="position:absolute;left:-9999px">分頁</label><select class="vs tabsel" id="tabsel">'+secs.map(function(s,i){return'<option value="'+i+'"'+(i===tab?' selected':'')+'>'+esc(s.name)+'｜'+secCount(s)+' 筆</option>'}).join('')+'</select>';
   if(secs.length>1)h+='<div class="tabs">'+secs.map(function(s,i){return'<button class="tab'+(i===tab?' on':'')+'" data-i="'+i+'">'+esc(s.name)+' '+secCount(s)+'</button>'}).join('')+'</div>';
   var s=secs[tab];
